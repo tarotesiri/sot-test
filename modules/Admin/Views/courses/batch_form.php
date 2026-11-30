@@ -3,10 +3,10 @@
  * ====================================================================
  * Project Name : SIAM Online Training
  * File Name : batch_form.php
- * Description : Batch Form v.5.25
+ * Description : Batch Form v.5.27.1-vdo (Full + MP4 [clip_vdo only] & PDF Lessons + Master Evaluation + Permanent UID)
  * ====================================================================
  * Author : TaRote SiRi
- * Version : 5.25.0
+ * Version : 5.27.1-vdo-uid
  * ====================================================================
 **/
 declare(strict_types=1);
@@ -14,7 +14,7 @@ declare(strict_types=1);
 use Modules\Admin\Support\AdminHelper as H;
 
 $course = $course ?? []; $batch = $batch ?? []; $isNew = $isNew ?? true;
-$cid = (int)$course['id']; $bid = (int)($batch['id'] ?? 0);
+$cid = (int)($course['id'] ?? 0); $bid = (int)($batch['id'] ?? 0);
 $base = 'admin/courses/' . $cid;
 $actionUrl = $isNew ? H::url($base . '/batches/store') : H::url($base . '/batches/' . $bid . '/update');
 $topics = H::decodeJsonSafe($batch['topics_json'] ?? '');
@@ -24,6 +24,17 @@ $pubVal = !empty($batch['published_at']) ? date('Y-m-d\TH:i', strtotime($batch['
 
 // รับค่าจำนวนวันตั้งค่ากลางที่ส่งมาจาก Controller
 $defaultPaymentDays = (int)($defaultPaymentDays ?? 20);
+
+// รายการแบบประเมิน Master และค่าที่เลือกไว้ในรุ่นนี้
+$masterEvaluations = is_array($masterEvaluations ?? null) ? $masterEvaluations : [];
+$selectedEvalId = (int)($batch['evaluation_id'] ?? 0);
+if ($selectedEvalId <= 0 && !empty($batch['survey_id'])) {
+    $selectedEvalId = (int)$batch['survey_id'];
+}
+
+// อนุญาตให้เลือกและเพิ่มบทเรียนคลิปวิดีโอ (.mp4) เฉพาะหลักสูตรประเภท clip_vdo เท่านั้น
+$courseType = (string)($course['type'] ?? '');
+$isClipVdo = (bool)($isClipVdo ?? ($courseType === 'clip_vdo'));
 ?>
 <div class="adm-page-head">
     <h1><?= $isNew ? 'เพิ่มรุ่นอบรม' : 'แก้ไขรุ่น: ' . H::e($batch['batch_no']) ?></h1>
@@ -35,6 +46,7 @@ $defaultPaymentDays = (int)($defaultPaymentDays ?? 20);
     
     <!-- คอลัมน์ซ้าย: ข้อมูลเนื้อหาหลักสูตร -->
     <div class="adm-batch-main">
+        <!-- 1. ข้อมูลรุ่นและรายละเอียด -->
         <div class="adm-card">
             <div class="adm-card-head"><h2>1. ข้อมูลรุ่นและรายละเอียด</h2></div>
             <div class="adm-card-body">
@@ -50,90 +62,124 @@ $defaultPaymentDays = (int)($defaultPaymentDays ?? 20);
                 </div>
 
                 <label class="adm-field is-full" style="margin-top:14px"><span class="adm-label">รายละเอียดหลักสูตร (ประจำรุ่น)</span><textarea class="adm-input" name="description" rows="4"><?= H::e($batch['description'] ?? '') ?></textarea></label>
+            </div>
+        </div>
 
-                <!-- โครงสร้างเนื้อหา Step 5.19 -->
-                <div style="margin-top:20px;border-top:1px dashed #cbd5e1;padding-top:14px">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-                        <h3>1.1 & 1.2 โครงสร้างเนื้อหา (หัวข้อ, บทเรียน และแบบทดสอบ)</h3>
-                        <button type="button" class="adm-btn is-primary is-sm" onclick="openTopicModalForAdd()">+ เพิ่มหัวข้อหลัก</button>
-                    </div>
-                    <p class="adm-muted" style="margin-bottom:14px">คลิกเพิ่มหัวข้อหลัก และกดขยายเพื่อจัดการบทเรียน/แบบทดสอบ (สลับตำแหน่งได้)</p>
-                    
-                    <div id="topics-container">
-                        <?php foreach($topics as $ti => $top): ?>
-                            <div class="topic-box" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;overflow:hidden">
-                                <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#f1f5f9;border-bottom:1px solid #e2e8f0">
-                                    <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1" onclick="toggleTopicAccordion(this)">
-                                        <span class="accordion-icon" style="font-weight:bold">&#9658;</span>
-                                        <strong class="topic-title-text"><?= H::e($top['title'] ?? 'หัวข้อหลัก') ?></strong>
-                                        <span class="adm-muted" style="font-size:13px">(<?= count($top['lessons'] ?? []) ?> รายการ)</span>
-                                    </div>
-                                    <div style="display:flex;gap:6px">
-                                        <input type="hidden" name="topic_title[]" value="<?= H::e($top['title'] ?? '') ?>">
-                                        <textarea style="display:none" name="topic_summary[]"><?= H::e($top['summary'] ?? '') ?></textarea>
-                                        <button type="button" class="adm-btn is-light is-sm" onclick="openTopicModalForEdit(this)">แก้ไข</button>
-                                        <button type="button" class="adm-btn is-danger-ghost is-sm" onclick="this.closest('.topic-box').remove()">ลบ</button>
-                                    </div>
+        <!-- 2. โครงสร้างเนื้อหา (หัวข้อ, บทเรียน, แบบทดสอบ) -->
+        <div class="adm-card">
+            <div class="adm-card-head" style="display:flex;justify-content:space-between;align-items:center">
+                <h2>2. โครงสร้างเนื้อหา (หัวข้อ, บทเรียน, แบบทดสอบ)</h2>
+                <button type="button" class="adm-btn is-primary is-sm" onclick="openTopicModalForAdd()">+ เพิ่มหัวข้อหลัก</button>
+            </div>
+            <div class="adm-card-body">
+                <p class="adm-muted" style="margin-bottom:14px">คลิกเพิ่มหัวข้อหลัก และกดขยายเพื่อจัดการบทเรียน<?= $isClipVdo ? ' (1 คลิป MP4 หรือ 1 ไฟล์ PDF ต่อบทเรียน)' : ' (1 ไฟล์ PDF หรือข้อความต่อบทเรียน)' ?> / แบบทดสอบ</p>
+                
+                <div id="topics-container">
+                    <?php foreach($topics as $ti => $top): ?>
+                        <?php $lessonsArr = is_array($top['lessons'] ?? null) ? $top['lessons'] : []; ?>
+                        <div class="topic-box" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;overflow:hidden">
+                            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#f1f5f9;border-bottom:1px solid #e2e8f0">
+                                <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1" onclick="toggleTopicAccordion(this)">
+                                    <span class="accordion-icon" style="font-weight:bold">&#9658;</span>
+                                    <strong class="topic-title-text"><?= H::e($top['title'] ?? 'หัวข้อหลัก') ?></strong>
+                                    <span class="adm-muted" style="font-size:13px">(<?= count($lessonsArr) ?> รายการ)</span>
                                 </div>
-                                
-                                <div class="topic-content-body" style="display:none;padding:16px">
-                                    <div class="adm-muted topic-sum-text" style="margin-bottom:10px"><em>สรุปหัวข้อ:</em> <?= H::e($top['summary'] ?? '-') ?></div>
-                                    <div class="lessons-box" style="padding:12px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;border-left:4px solid #2563eb">
-                                        <div style="margin-bottom:8px"><strong>รายการบทเรียน / แบบทดสอบย่อย (จัดลำดับได้):</strong></div>
-                                        <div class="lessons-list" ondragover="allowDrop(event)">
-                                            <?php foreach(($top['lessons'] ?? []) as $li => $les): ?>
-                                                <?php 
-                                                    $lesData = is_array($les) ? $les : ['title' => (string)$les, 'type' => 'lesson', 'description' => ''];
-                                                    $isQuiz = ($lesData['type'] ?? '') === 'quiz';
-                                                    $qTitle = $lesData['title'] ?? '';
-                                                    $qDesc = $lesData['description'] ?? '';
-                                                ?>
-                                                <div style="display:flex;gap:8px;margin-top:8px;align-items:center;background:#fff;padding:6px;border:1px solid #e2e8f0;border-radius:6px" class="lesson-row" draggable="true" ondragstart="drag(event)" ondragover="allowDrop(event)" ondrop="drop(event)">
-                                                    <span style="cursor:grab;color:#94a3b8;font-weight:bold;padding:0 4px" title="ลากเพื่อสลับตำแหน่ง">☰</span>
-                                                    <span class="adm-badge <?= $isQuiz ? 'is-draft' : 'is-active' ?>" style="min-width:80px;text-align:center"><?= $isQuiz ? 'แบบทดสอบ' : 'บทเรียน' ?></span>
-                                                    <input type="hidden" name="lesson_type[<?= $ti ?>][]" value="<?= $isQuiz ? 'quiz' : 'lesson' ?>">
-                                                    <input class="adm-input" name="lesson_title[<?= $ti ?>][]" value="<?= H::e($qTitle) ?>" readonly style="background:#f8fafc;cursor:pointer" onclick="openConfigModalFromRow(this)" title="คลิกเพื่อแก้ไข">
-                                                    <input type="hidden" name="lesson_desc[<?= $ti ?>][]" value="<?= H::e(is_array($qDesc) ? json_encode($qDesc, JSON_UNESCAPED_UNICODE) : $qDesc) ?>">
-                                                    
-                                                    <div style="display:flex;flex-direction:column;gap:2px">
-                                                        <button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, 'up')">▲</button>
-                                                        <button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, 'down')">▼</button>
-                                                    </div>
+                                <div style="display:flex;gap:6px">
+                                    <input type="hidden" name="topic_title[]" value="<?= H::e($top['title'] ?? '') ?>">
+                                    <textarea style="display:none" name="topic_summary[]"><?= H::e($top['summary'] ?? '') ?></textarea>
+                                    <button type="button" class="adm-btn is-light is-sm" onclick="openTopicModalForEdit(this)">แก้ไข</button>
+                                    <button type="button" class="adm-btn is-danger-ghost is-sm" onclick="this.closest('.topic-box').remove()">ลบ</button>
+                                </div>
+                            </div>
+                            
+                            <div class="topic-content-body" style="display:none;padding:16px">
+                                <div class="adm-muted topic-sum-text" style="margin-bottom:10px"><em>สรุปหัวข้อ:</em> <?= H::e($top['summary'] ?? '-') ?></div>
+                                <div class="lessons-box" style="padding:12px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;border-left:4px solid #2563eb">
+                                    <div style="margin-bottom:8px"><strong>รายการบทเรียน / แบบทดสอบย่อย (จัดลำดับได้):</strong></div>
+                                    <div class="lessons-list" ondragover="allowDrop(event)">
+                                        <?php foreach($lessonsArr as $li => $les): ?>
+                                            <?php 
+                                                $lesData = is_array($les) ? $les : ['title' => (string)$les, 'type' => 'lesson', 'description' => ''];
+                                                $lType = (string)($lesData['type'] ?? 'lesson');
+                                                if ($lType === 'video_mp4' && !$isClipVdo) {
+                                                    $lType = 'lesson';
+                                                }
+                                                $lUid = (string)($lesData['uid'] ?? '');
+                                                $qTitle = (string)($lesData['title'] ?? '');
+                                                $qDescRaw = $lesData['description'] ?? '';
+                                                $qDescStr = is_array($qDescRaw) ? json_encode($qDescRaw, JSON_UNESCAPED_UNICODE) : (string)$qDescRaw;
 
-                                                    <button type="button" class="adm-btn is-light is-sm" onclick="openConfigModalFromRow(this)">แก้ไข</button>
-                                                    <button type="button" class="adm-btn is-danger-ghost is-sm" onclick="this.closest('.lesson-row').remove()">ลบ</button>
+                                                $badgeLabel = 'บทเรียน';
+                                                $badgeClass = 'is-active';
+                                                $mediaSummary = '';
+                                                if ($lType === 'quiz') {
+                                                    $badgeLabel = 'แบบทดสอบ';
+                                                    $badgeClass = 'is-draft';
+                                                } elseif ($lType === 'video_mp4' && $isClipVdo) {
+                                                    $badgeLabel = 'คลิป MP4';
+                                                    $cfg = json_decode($qDescStr, true);
+                                                    $fname = is_array($cfg) ? trim((string)($cfg['file_name'] ?? '')) : '';
+                                                    $mediaSummary = $fname !== '' ? '🎬 ' . $fname : '⚠️ ยังไม่ได้แนบไฟล์ .mp4';
+                                                } elseif ($lType === 'document_pdf') {
+                                                    $badgeLabel = 'ไฟล์ PDF';
+                                                    $cfg = json_decode($qDescStr, true);
+                                                    $fname = is_array($cfg) ? trim((string)($cfg['file_name'] ?? '')) : '';
+                                                    $mediaSummary = $fname !== '' ? '📄 ' . $fname : '⚠️ ยังไม่ได้แนบไฟล์ .pdf';
+                                                }
+                                            ?>
+                                            <div style="display:flex;gap:8px;margin-top:8px;align-items:center;background:#fff;padding:6px;border:1px solid #e2e8f0;border-radius:6px" class="lesson-row" draggable="true" ondragstart="drag(event)" ondragover="allowDrop(event)" ondrop="drop(event)">
+                                                <span style="cursor:grab;color:#94a3b8;font-weight:bold;padding:0 4px" title="ลากเพื่อสลับตำแหน่ง">☰</span>
+                                                <span class="adm-badge <?= $badgeClass ?>" style="min-width:84px;text-align:center"><?= H::e($badgeLabel) ?></span>
+                                                
+                                                <!-- ★ เพิ่ม hidden input สำหรับ UID ★ -->
+                                                <input type="hidden" class="lesson-uid-input" name="lesson_uid[<?= $ti ?>][]" value="<?= H::e($lUid) ?>">
+                                                
+                                                <input type="hidden" class="lesson-type-input" name="lesson_type[<?= $ti ?>][]" value="<?= H::e($lType) ?>">
+                                                <input class="adm-input lesson-title-input" name="lesson_title[<?= $ti ?>][]" value="<?= H::e($qTitle) ?>" readonly style="background:#f8fafc;cursor:pointer" onclick="openConfigModalFromRow(this)" title="คลิกเพื่อแก้ไข">
+                                                <span class="adm-small lesson-media-badge" style="color:#475569;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:<?= $mediaSummary !== '' ? 'inline-block' : 'none' ?>" title="<?= H::e($mediaSummary) ?>"><?= H::e($mediaSummary) ?></span>
+                                                <input type="hidden" class="lesson-desc-input" name="lesson_desc[<?= $ti ?>][]" value="<?= H::e($qDescStr) ?>">
+                                                <input type="file" class="lesson-file-input" name="lesson_media_file[<?= $ti ?>][<?= $li ?>]" style="display:none">
+                                                
+                                                <div style="display:flex;flex-direction:column;gap:2px">
+                                                    <button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, 'up')">▲</button>
+                                                    <button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, 'down')">▼</button>
                                                 </div>
-                                            <?php endforeach; ?>
-                                        </div>
-                                        <div style="display:flex;gap:8px;margin-top:10px">
-                                            <button type="button" class="adm-btn is-light is-sm" onclick="openAddModal(this, <?= $ti ?>, 'lesson')">+ เพิ่มบทเรียน</button>
-                                            <button type="button" class="adm-btn is-light is-sm" onclick="openAddModal(this, <?= $ti ?>, 'quiz')">+ เพิ่มแบบทดสอบ</button>
-                                        </div>
+
+                                                <button type="button" class="adm-btn is-light is-sm" onclick="openConfigModalFromRow(this)">แก้ไข</button>
+                                                <button type="button" class="adm-btn is-danger-ghost is-sm" onclick="this.closest('.lesson-row').remove()">ลบ</button>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+                                        <?php if ($isClipVdo): ?>
+                                            <button type="button" class="adm-btn is-light is-sm" onclick="openAddModal(this, <?= $ti ?>, 'video_mp4')">+ เพิ่มบทเรียน (MP4)</button>
+                                        <?php endif; ?>
+                                        <button type="button" class="adm-btn is-light is-sm" onclick="openAddModal(this, <?= $ti ?>, 'document_pdf')">+ เพิ่มบทเรียน (PDF)</button>
+                                        <button type="button" class="adm-btn is-light is-sm" onclick="openAddModal(this, <?= $ti ?>, 'lesson')">+ เพิ่มบทเรียน (ข้อความ)</button>
+                                        <button type="button" class="adm-btn is-light is-sm" onclick="openAddModal(this, <?= $ti ?>, 'quiz')">+ เพิ่มแบบทดสอบ</button>
                                     </div>
                                 </div>
                             </div>
-                        <?php endforeach; ?>
-                    </div>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
             </div>
         </div>
 
-        <!-- 2 & 3. แบบประเมินผล และ แบบสอบถาม -->
+        <!-- 3. แบบประเมินและแบบสอบถาม (รวมเป็นตัวเลือกเดียวตาม Master สเกล 1-4) -->
         <div class="adm-card">
-            <div class="adm-card-head"><h2>2 & 3. แบบประเมินผล และ แบบสอบถาม</h2></div>
-            <div class="adm-card-body adm-form-grid">
-                <label class="adm-field">
-                    <span class="adm-label">เลือกรายการแบบประเมินผล (มีเมนูใหญ่แยกต่างหาก)</span>
+            <div class="adm-card-head"><h2>3. แบบประเมินและแบบสอบถาม</h2></div>
+            <div class="adm-card-body">
+                <label class="adm-field is-full">
+                    <span class="adm-label">เลือกชุดแบบประเมินจาก Master</span>
                     <select class="adm-input" name="evaluation_id">
-                        <option value="0">— เลือกแบบประเมินผล —</option>
-                        <option value="1"<?= H::sel($batch['evaluation_id'] ?? 0, 1) ?>>แบบประเมินความพึงพอใจหลักสูตรมาตรฐาน</option>
-                    </select>
-                </label>
-                <label class="adm-field">
-                    <span class="adm-label">เลือกรายการแบบสอบถาม (มีเมนูใหญ่แยกต่างหาก)</span>
-                    <select class="adm-input" name="survey_id">
-                        <option value="0">— เลือกแบบสอบถาม —</option>
-                        <option value="1"<?= H::sel($batch['survey_id'] ?? 0, 1) ?>>แบบสอบถามความต้องการอบรมเพิ่มเติม</option>
+                        <option value="0">— เลือกแบบประเมิน —</option>
+                        <?php foreach ($masterEvaluations as $me): ?>
+                            <?php $mid = (int)($me['id'] ?? 0); ?>
+                            <option value="<?= $mid ?>"<?= $selectedEvalId === $mid ? ' selected' : '' ?>>
+                                <?= H::e(($me['code'] ?? '') !== '' ? ($me['code'] . ' — ' . ($me['title'] ?? '')) : ($me['title'] ?? ('#' . $mid))) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </label>
             </div>
@@ -181,7 +227,7 @@ $defaultPaymentDays = (int)($defaultPaymentDays ?? 20);
 
         <!-- ตั้งค่าราคาและเงื่อนไขการชำระเงิน -->
         <div class="adm-card">
-            <div class="adm-card-head"><h2>ตั้งค่าราคาและเงื่อนไขการชำระเงิน</h2></div>
+            <div class="adm-card-head"><h2>5. ตั้งค่าราคาและเงื่อนไขการชำระเงิน</h2></div>
             <div class="adm-card-body adm-form-grid">
                 <label class="adm-field">
                     <span class="adm-label">ประเภทราคา</span>
@@ -273,7 +319,7 @@ $defaultPaymentDays = (int)($defaultPaymentDays ?? 20);
 
         <!-- เอกสารแนบ Download (ไว้ก่อน Remark) -->
         <div class="adm-card">
-            <div class="adm-card-head"><h2>เอกสารแนบ Download</h2></div>
+            <div class="adm-card-head"><h2>6. เอกสารแนบ Download</h2></div>
             <div class="adm-card-body adm-form-grid">
                 <label class="adm-field">
                     <span class="adm-label">ชื่อเอกสาร Download</span>
@@ -294,7 +340,7 @@ $defaultPaymentDays = (int)($defaultPaymentDays ?? 20);
 
         <!-- หมายเหตุ (Remark) -->
         <div class="adm-card">
-            <div class="adm-card-head"><h2>หมายเหตุ (Remark)</h2></div>
+            <div class="adm-card-head"><h2>7. หมายเหตุ (Remark)</h2></div>
             <div class="adm-card-body">
                 <label class="adm-field">
                     <textarea class="adm-input" name="remark" rows="3" placeholder="ระบุหมายเหตุเพิ่มเติม (ถ้ามี)"><?= H::e($batch['remark'] ?? '') ?></textarea>
@@ -425,21 +471,70 @@ $defaultPaymentDays = (int)($defaultPaymentDays ?? 20);
     </div>
 </div>
 
-<!-- Modal สำหรับบทเรียน (Lesson Modal) -->
+<!-- Modal สำหรับบทเรียน (Lesson Modal รองรับ video_mp4 เฉพาะ clip_vdo, document_pdf และ lesson) -->
 <div id="lessonModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center">
-    <div style="background:#fff;width:600px;border-radius:10px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.15)">
+    <div style="background:#fff;width:620px;border-radius:10px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.15);max-height:92vh;overflow-y:auto">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px">
             <h3 id="lessonModalTitle" style="margin:0">เพิ่มบทเรียน</h3>
             <button type="button" onclick="closeLessonModal()" style="border:0;background:none;font-size:18px;cursor:pointer">&times;</button>
         </div>
+
+        <div class="adm-field" style="margin-bottom:12px">
+            <label class="adm-label">รูปแบบสื่อในบทเรียน (1 บทเรียน = 1 รายการ)</label>
+            <select class="adm-input" id="modalLessonMediaType" onchange="onLessonMediaTypeChange()">
+                <?php if ($isClipVdo): ?>
+                    <option value="video_mp4">คลิปวิดีโอ (.mp4)</option>
+                <?php endif; ?>
+                <option value="document_pdf">เอกสารประกอบ (.pdf)</option>
+                <option value="lesson">เนื้อหาข้อความทั่วไป</option>
+            </select>
+        </div>
+
         <div class="adm-field" style="margin-bottom:12px">
             <label class="adm-label">หัวเรื่องบทเรียน *</label>
             <input class="adm-input" id="modalLessonTitle" placeholder="เช่น แนะนำการใช้งานโปรแกรม">
         </div>
-        <div class="adm-field" style="margin-bottom:16px">
+
+        <!-- โซนอัปโหลดไฟล์ MP4 (แสดงเฉพาะหลักสูตรประเภท clip_vdo) -->
+        <?php if ($isClipVdo): ?>
+        <div id="lessonMp4Zone" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:14px">
+            <label class="adm-label">อัปโหลดไฟล์คลิปวิดีโอ (.mp4 เท่านั้น — 1 คลิปต่อบทเรียน)</label>
+            <input class="adm-input" type="file" id="modalLessonMp4File" accept="video/mp4,.mp4">
+            <div id="modalCurrentMp4Info" class="adm-small adm-muted" style="margin-top:6px"></div>
+            <div class="adm-grid-2" style="margin-top:10px">
+                <label class="adm-field">
+                    <span class="adm-label">เกณฑ์ดูจบขั้นต่ำ (%)</span>
+                    <input class="adm-input" type="number" id="modalLessonMinWatchPct" min="1" max="100" value="95">
+                </label>
+                <label class="adm-field">
+                    <span class="adm-label">ความยาวคลิปโดยประมาณ (วินาที)</span>
+                    <input class="adm-input" type="number" id="modalLessonDurationSec" min="0" value="0">
+                </label>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <!-- โซนอัปโหลดไฟล์ PDF -->
+        <div id="lessonPdfZone" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:14px">
+            <label class="adm-label">อัปโหลดไฟล์เอกสาร (.pdf เท่านั้น — 1 ไฟล์ต่อบทเรียน)</label>
+            <input class="adm-input" type="file" id="modalLessonPdfFile" accept="application/pdf,.pdf">
+            <div id="modalCurrentPdfInfo" class="adm-small adm-muted" style="margin-top:6px"></div>
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+                    <input type="checkbox" id="modalPdfRequireScroll" checked> บังคับเลื่อนอ่านเอกสารจนถึงส่วนท้าย
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+                    <input type="checkbox" id="modalPdfRequireConfirm" checked> บังคับกดปุ่ม "ยืนยันว่าอ่านจบแล้ว"
+                </label>
+            </div>
+        </div>
+
+        <!-- โซนข้อความบทเรียนทั่วไป -->
+        <div id="lessonTextZone" class="adm-field" style="display:none;margin-bottom:16px">
             <label class="adm-label">รายละเอียดเนื้อหา</label>
             <textarea class="adm-input" id="modalLessonDesc" rows="5" placeholder="ระบุรายละเอียดเนื้อหาบทเรียน..."></textarea>
         </div>
+
         <div style="display:flex;justify-content:flex-end;gap:8px">
             <button type="button" class="adm-btn is-light" onclick="closeLessonModal()">ยกเลิก</button>
             <button type="button" class="adm-btn is-primary" onclick="saveLessonModal()">บันทึก</button>
@@ -593,11 +688,51 @@ var draggedRow = null;
 var currentQuestionsList = [];
 var activeQuestionIndex = -1;
 var defaultPaymentDays = <?= $defaultPaymentDays ?>;
+var isClipVdoCourse = <?= $isClipVdo ? 'true' : 'false' ?>;
+
+function normalizeAllowedMediaType(type) {
+    if (type === 'video_mp4' && !isClipVdoCourse) {
+        return 'lesson';
+    }
+    return type;
+}
 
 function parseIntOrDefault(val, fallback) {
     var parsed = parseInt(String(val ?? '').trim(), 10);
     return Number.isNaN(parsed) ? fallback : Math.max(0, parsed);
 }
+
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function syncLessonFormNames() {
+    var topicBoxes = document.querySelectorAll('#topics-container .topic-box');
+    topicBoxes.forEach(function(tBox, tIdx) {
+        var rows = tBox.querySelectorAll('.lessons-list .lesson-row');
+        rows.forEach(function(row, lIdx) {
+            // ★ อัปเดตชื่อ Input ของ UID ด้วย ★
+            var uidInp   = row.querySelector('.lesson-uid-input');
+            var typeInp  = row.querySelector('.lesson-type-input');
+            var titleInp = row.querySelector('.lesson-title-input');
+            var descInp  = row.querySelector('.lesson-desc-input');
+            var fileInp  = row.querySelector('.lesson-file-input');
+            
+            if (uidInp)   uidInp.name   = 'lesson_uid[' + tIdx + '][]';
+            if (typeInp)  typeInp.name  = 'lesson_type[' + tIdx + '][]';
+            if (titleInp) titleInp.name = 'lesson_title[' + tIdx + '][]';
+            if (descInp)  descInp.name  = 'lesson_desc[' + tIdx + '][]';
+            if (fileInp)  fileInp.name  = 'lesson_media_file[' + tIdx + '][' + lIdx + ']';
+        });
+    });
+}
+
+document.getElementById('batch-form').addEventListener('submit', syncLessonFormNames);
 
 // --- ฟังก์ชันพรีวิวใบเซอร์จำลองพิกัด X/Y ---
 function openCertPreviewModal() {
@@ -678,7 +813,7 @@ function previewGallery(input) {
     }
 }
 
-// --- ควบคุมการแสดงผลเรตราคาตาม 4 รูปแบบที่สั่ง ---
+// --- ควบคุมการแสดงผลเรตราคาตาม 4 รูปแบบ ---
 document.getElementById('price_type_sel').addEventListener('change', updateRateRows);
 document.getElementById('pay_type_sel').addEventListener('change', updateRateRows);
 
@@ -768,28 +903,35 @@ function saveTopicModal() {
         currentEditingTopicBox.querySelector('.topic-title-text').innerText = tTitle;
         currentEditingTopicBox.querySelector('.topic-sum-text').innerHTML = '<em>สรุปหัวข้อ:</em> ' + (tSum || '-');
     } else {
+        var mp4BtnHtml = isClipVdoCourse
+            ? '<button type="button" class="adm-btn is-light is-sm" onclick="openAddModal(this, ' + idx + ', \'video_mp4\')">+ เพิ่มบทเรียน (MP4)</button>'
+            : '';
+
         var html = '<div class="topic-box" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;overflow:hidden">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#f1f5f9;border-bottom:1px solid #e2e8f0">' +
             '<div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1" onclick="toggleTopicAccordion(this)">' +
             '<span class="accordion-icon" style="font-weight:bold">&#9658;</span>' +
-            '<strong class="topic-title-text">' + tTitle + '</strong>' +
+            '<strong class="topic-title-text">' + escapeHtml(tTitle) + '</strong>' +
             '<span class="adm-muted" style="font-size:13px">(0 รายการ)</span></div>' +
             '<div style="display:flex;gap:6px">' +
-            '<input type="hidden" name="topic_title[]" value="' + tTitle + '">' +
-            '<textarea style="display:none" name="topic_summary[]">' + tSum + '</textarea>' +
+            '<input type="hidden" name="topic_title[]" value="' + escapeHtml(tTitle) + '">' +
+            '<textarea style="display:none" name="topic_summary[]">' + escapeHtml(tSum) + '</textarea>' +
             '<button type="button" class="adm-btn is-light is-sm" onclick="openTopicModalForEdit(this)">แก้ไข</button>' +
             '<button type="button" class="adm-btn is-danger-ghost is-sm" onclick="this.closest(\'.topic-box\').remove()">ลบ</button></div></div>' +
             '<div class="topic-content-body" style="display:none;padding:16px">' +
-            '<div class="adm-muted topic-sum-text" style="margin-bottom:10px"><em>สรุปหัวข้อ:</em> ' + (tSum || '-') + '</div>' +
+            '<div class="adm-muted topic-sum-text" style="margin-bottom:10px"><em>สรุปหัวข้อ:</em> ' + (tSum ? escapeHtml(tSum) : '-') + '</div>' +
             '<div class="lessons-box" style="padding:12px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;border-left:4px solid #2563eb">' +
             '<div style="margin-bottom:8px"><strong>รายการบทเรียน / แบบทดสอบย่อย (จัดลำดับได้):</strong></div>' +
             '<div class="lessons-list" ondragover="allowDrop(event)"></div>' +
-            '<div style="display:flex;gap:8px;margin-top:10px">' +
-            '<button type="button" class="adm-btn is-light is-sm" onclick="openAddModal(this, ' + idx + ', \'lesson\')">+ เพิ่มบทเรียน</button>' +
+            '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+            mp4BtnHtml +
+            '<button type="button" class="adm-btn is-light is-sm" onclick="openAddModal(this, ' + idx + ', \'document_pdf\')">+ เพิ่มบทเรียน (PDF)</button>' +
+            '<button type="button" class="adm-btn is-light is-sm" onclick="openAddModal(this, ' + idx + ', \'lesson\')">+ เพิ่มบทเรียน (ข้อความ)</button>' +
             '<button type="button" class="adm-btn is-light is-sm" onclick="openAddModal(this, ' + idx + ', \'quiz\')">+ เพิ่มแบบทดสอบ</button>' +
             '</div></div></div></div>';
         container.insertAdjacentHTML('beforeend', html);
     }
+    syncLessonFormNames();
     closeTopicModal();
 }
 
@@ -807,14 +949,60 @@ function toggleTopicAccordion(el) {
 }
 
 // --- จัดการบทเรียนและแบบทดสอบ ---
+function onLessonMediaTypeChange() {
+    var mType = normalizeAllowedMediaType(document.getElementById('modalLessonMediaType').value);
+    document.getElementById('modalLessonMediaType').value = mType;
+    var mp4Zone = document.getElementById('lessonMp4Zone');
+    if (mp4Zone) {
+        mp4Zone.style.display = (mType === 'video_mp4' && isClipVdoCourse) ? 'block' : 'none';
+    }
+    document.getElementById('lessonPdfZone').style.display  = (mType === 'document_pdf') ? 'block' : 'none';
+    document.getElementById('lessonTextZone').style.display = (mType === 'lesson') ? 'block' : 'none';
+}
+
+function getLessonBadgeInfo(lType, cfgObj) {
+    if (lType === 'video_mp4' && isClipVdoCourse) {
+        var fn = (cfgObj && cfgObj.file_name) ? cfgObj.file_name : '';
+        return {
+            badgeText: 'คลิป MP4',
+            badgeClass: 'is-active',
+            mediaText: fn ? ('🎬 ' + fn) : '⚠️ ยังไม่ได้แนบไฟล์ .mp4'
+        };
+    }
+    if (lType === 'document_pdf') {
+        var fnPdf = (cfgObj && cfgObj.file_name) ? cfgObj.file_name : '';
+        return {
+            badgeText: 'ไฟล์ PDF',
+            badgeClass: 'is-active',
+            mediaText: fnPdf ? ('📄 ' + fnPdf) : '⚠️ ยังไม่ได้แนบไฟล์ .pdf'
+        };
+    }
+    return {
+        badgeText: 'บทเรียน',
+        badgeClass: 'is-active',
+        mediaText: ''
+    };
+}
+
+function copyFilesToInput(sourceFileInput, targetFileInput) {
+    if (!sourceFileInput || !targetFileInput || !sourceFileInput.files || !sourceFileInput.files.length) {
+        return;
+    }
+    if (typeof DataTransfer !== 'undefined') {
+        var dt = new DataTransfer();
+        for (var i = 0; i < sourceFileInput.files.length; i++) {
+            dt.items.add(sourceFileInput.files[i]);
+        }
+        targetFileInput.files = dt.files;
+    }
+}
+
 function openAddModal(btn, idx, type) {
-    activeLessonRow = { type: type, rowElement: null, topicIdx: idx };
-    if (type === 'lesson') {
-        document.getElementById('lessonModalTitle').innerText = 'เพิ่มบทเรียน';
-        document.getElementById('modalLessonTitle').value = '';
-        document.getElementById('modalLessonDesc').value = '';
-        document.getElementById('lessonModal').style.display = 'flex';
-    } else {
+    var safeType = normalizeAllowedMediaType(type);
+    var topicBox = btn ? btn.closest('.topic-box') : null;
+    activeLessonRow = { type: safeType, rowElement: null, topicBox: topicBox, topicIdx: idx };
+
+    if (safeType === 'quiz') {
         document.getElementById('quizModalTitle').innerText = 'เพิ่มแบบทดสอบ';
         document.getElementById('modalQuizTitle').value = '';
         document.getElementById('modalQuizDesc').value = '';
@@ -829,52 +1017,119 @@ function openAddModal(btn, idx, type) {
         renderQuestionsListUI();
         switchQuizTab(0);
         document.getElementById('quizModal').style.display = 'flex';
+        return;
     }
+
+    var mediaType = normalizeAllowedMediaType(
+        (safeType === 'video_mp4' || safeType === 'document_pdf') ? safeType : 'lesson'
+    );
+    document.getElementById('lessonModalTitle').innerText = 'เพิ่มบทเรียน';
+    document.getElementById('modalLessonMediaType').value = mediaType;
+    document.getElementById('modalLessonTitle').value = '';
+    document.getElementById('modalLessonDesc').value = '';
+    var mp4FileEl = document.getElementById('modalLessonMp4File');
+    if (mp4FileEl) mp4FileEl.value = '';
+    document.getElementById('modalLessonPdfFile').value = '';
+    var minWatchEl = document.getElementById('modalLessonMinWatchPct');
+    if (minWatchEl) minWatchEl.value = 95;
+    var durSecEl = document.getElementById('modalLessonDurationSec');
+    if (durSecEl) durSecEl.value = 0;
+    document.getElementById('modalPdfRequireScroll').checked = true;
+    document.getElementById('modalPdfRequireConfirm').checked = true;
+    var mp4InfoEl = document.getElementById('modalCurrentMp4Info');
+    if (mp4InfoEl) mp4InfoEl.innerText = '';
+    document.getElementById('modalCurrentPdfInfo').innerText = '';
+    onLessonMediaTypeChange();
+    document.getElementById('lessonModal').style.display = 'flex';
 }
 
 function openConfigModalFromRow(btn) {
     var row = btn.closest('.lesson-row');
-    activeLessonRow = { type: row.querySelector('input[name*="lesson_type"]').value, rowElement: row, topicIdx: 0 };
+    var lType = normalizeAllowedMediaType(row.querySelector('.lesson-type-input').value);
+    activeLessonRow = { type: lType, rowElement: row, topicBox: row.closest('.topic-box'), topicIdx: 0 };
     
-    var titleVal = row.querySelector('input[name*="lesson_title"]').value;
-    var descVal = row.querySelector('input[name*="lesson_desc"]').value;
+    var titleVal = row.querySelector('.lesson-title-input').value;
+    var descVal = row.querySelector('.lesson-desc-input').value;
 
-    if (activeLessonRow.type === 'lesson') {
+    if (lType !== 'quiz') {
+        var mediaType = normalizeAllowedMediaType(
+            (lType === 'video_mp4' || lType === 'document_pdf') ? lType : 'lesson'
+        );
         document.getElementById('lessonModalTitle').innerText = 'แก้ไขบทเรียน';
+        document.getElementById('modalLessonMediaType').value = mediaType;
         document.getElementById('modalLessonTitle').value = titleVal;
-        document.getElementById('modalLessonDesc').value = descVal;
-        document.getElementById('lessonModal').style.display = 'flex';
-    } else {
-        document.getElementById('quizModalTitle').innerText = 'แก้ไขแบบทดสอบ';
-        document.getElementById('modalQuizTitle').value = titleVal;
-        
-        try {
-            var parsed = JSON.parse(descVal);
-            document.getElementById('modalQuizDesc').value = parsed.desc || '';
-            document.getElementById('qTime').value = parsed.time !== undefined && parsed.time !== null && parsed.time !== '' ? parseIntOrDefault(parsed.time, 0) : 0;
-            document.getElementById('qPassGrade').value = parsed.pass_grade !== undefined && parsed.pass_grade !== null && parsed.pass_grade !== '' ? parseIntOrDefault(parsed.pass_grade, 70) : 70;
-            document.getElementById('qAttempts').value = parsed.attempts !== undefined && parsed.attempts !== null && parsed.attempts !== '' ? parseIntOrDefault(parsed.attempts, 0) : 0;
-            document.getElementById('qAutoStart').checked = !!parsed.auto_start;
-            document.getElementById('qLayout').value = parsed.q_layout || 'คำถามเดียว';
-            document.getElementById('qSort').value = parsed.q_sort || 'ตามที่กำหนด';
-            document.getElementById('qShowNum').checked = parsed.show_q_num !== undefined ? !!parsed.show_q_num : true;
-            currentQuestionsList = Array.isArray(parsed.questions) ? parsed.questions : [];
-        } catch (e) {
-            document.getElementById('modalQuizDesc').value = descVal;
-            document.getElementById('qTime').value = 0;
-            document.getElementById('qPassGrade').value = 70;
-            document.getElementById('qAttempts').value = 0;
-            document.getElementById('qAutoStart').checked = false;
-            document.getElementById('qLayout').value = 'คำถามเดียว';
-            document.getElementById('qSort').value = 'ตามที่กำหนด';
-            document.getElementById('qShowNum').checked = true;
-            currentQuestionsList = [];
+        var mp4FileEl = document.getElementById('modalLessonMp4File');
+        if (mp4FileEl) mp4FileEl.value = '';
+        document.getElementById('modalLessonPdfFile').value = '';
+
+        var cfg = {};
+        try { cfg = JSON.parse(descVal || '{}') || {}; } catch (e) { cfg = {}; }
+
+        var rowFileInp = row.querySelector('.lesson-file-input');
+        var pendingFileName = (rowFileInp && rowFileInp.files && rowFileInp.files[0]) ? rowFileInp.files[0].name : '';
+
+        if (mediaType === 'video_mp4' && isClipVdoCourse) {
+            var minWatchEl = document.getElementById('modalLessonMinWatchPct');
+            var durSecEl = document.getElementById('modalLessonDurationSec');
+            var mp4InfoEl = document.getElementById('modalCurrentMp4Info');
+            if (minWatchEl) minWatchEl.value = cfg.min_watch_pct || 95;
+            if (durSecEl) durSecEl.value = cfg.duration_sec || 0;
+            var shownMp4 = pendingFileName || cfg.file_name || '';
+            if (mp4InfoEl) {
+                mp4InfoEl.innerText = shownMp4
+                    ? ('ไฟล์ปัจจุบัน: ' + shownMp4 + ' (หากไม่เลือกไฟล์ใหม่ ระบบจะใช้ไฟล์เดิม)')
+                    : 'ยังไม่มีไฟล์ .mp4 ในบทเรียนนี้';
+            }
+            document.getElementById('modalCurrentPdfInfo').innerText = '';
+            document.getElementById('modalLessonDesc').value = '';
+        } else if (mediaType === 'document_pdf') {
+            document.getElementById('modalPdfRequireScroll').checked = cfg.require_scroll_end !== undefined ? !!cfg.require_scroll_end : true;
+            document.getElementById('modalPdfRequireConfirm').checked = cfg.require_confirm !== undefined ? !!cfg.require_confirm : true;
+            var shownPdf = pendingFileName || cfg.file_name || '';
+            document.getElementById('modalCurrentPdfInfo').innerText = shownPdf
+                ? ('ไฟล์ปัจจุบัน: ' + shownPdf + ' (หากไม่เลือกไฟล์ใหม่ ระบบจะใช้ไฟล์เดิม)')
+                : 'ยังไม่มีไฟล์ .pdf ในบทเรียนนี้';
+            var mp4InfoEl = document.getElementById('modalCurrentMp4Info');
+            if (mp4InfoEl) mp4InfoEl.innerText = '';
+            document.getElementById('modalLessonDesc').value = '';
+        } else {
+            document.getElementById('modalLessonDesc').value = typeof cfg === 'object' ? '' : descVal;
         }
 
-        renderQuestionsListUI();
-        switchQuizTab(0);
-        document.getElementById('quizModal').style.display = 'flex';
+        onLessonMediaTypeChange();
+        document.getElementById('lessonModal').style.display = 'flex';
+        return;
     }
+
+    document.getElementById('quizModalTitle').innerText = 'แก้ไขแบบทดสอบ';
+    document.getElementById('modalQuizTitle').value = titleVal;
+    
+    try {
+        var parsed = JSON.parse(descVal);
+        document.getElementById('modalQuizDesc').value = parsed.desc || '';
+        document.getElementById('qTime').value = parsed.time !== undefined && parsed.time !== null && parsed.time !== '' ? parseIntOrDefault(parsed.time, 0) : 0;
+        document.getElementById('qPassGrade').value = parsed.pass_grade !== undefined && parsed.pass_grade !== null && parsed.pass_grade !== '' ? parseIntOrDefault(parsed.pass_grade, 70) : 70;
+        document.getElementById('qAttempts').value = parsed.attempts !== undefined && parsed.attempts !== null && parsed.attempts !== '' ? parseIntOrDefault(parsed.attempts, 0) : 0;
+        document.getElementById('qAutoStart').checked = !!parsed.auto_start;
+        document.getElementById('qLayout').value = parsed.q_layout || 'คำถามเดียว';
+        document.getElementById('qSort').value = parsed.q_sort || 'ตามที่กำหนด';
+        document.getElementById('qShowNum').checked = parsed.show_q_num !== undefined ? !!parsed.show_q_num : true;
+        currentQuestionsList = Array.isArray(parsed.questions) ? parsed.questions : [];
+    } catch (e) {
+        document.getElementById('modalQuizDesc').value = descVal;
+        document.getElementById('qTime').value = 0;
+        document.getElementById('qPassGrade').value = 70;
+        document.getElementById('qAttempts').value = 0;
+        document.getElementById('qAutoStart').checked = false;
+        document.getElementById('qLayout').value = 'คำถามเดียว';
+        document.getElementById('qSort').value = 'ตามที่กำหนด';
+        document.getElementById('qShowNum').checked = true;
+        currentQuestionsList = [];
+    }
+
+    renderQuestionsListUI();
+    switchQuizTab(0);
+    document.getElementById('quizModal').style.display = 'flex';
 }
 
 function closeLessonModal() { document.getElementById('lessonModal').style.display = 'none'; }
@@ -882,30 +1137,130 @@ function closeQuizModal() { document.getElementById('quizModal').style.display =
 
 function saveLessonModal() {
     var title = document.getElementById('modalLessonTitle').value.trim();
-    var desc = document.getElementById('modalLessonDesc').value.trim();
+    var mediaType = normalizeAllowedMediaType(document.getElementById('modalLessonMediaType').value);
     if (!title) { alert('กรุณากรอกหัวเรื่องบทเรียน'); return; }
 
+    var existingCfg = {};
     if (activeLessonRow.rowElement) {
-        activeLessonRow.rowElement.querySelector('input[name*="lesson_title"]').value = title;
-        activeLessonRow.rowElement.querySelector('input[name*="lesson_desc"]').value = desc;
+        try {
+            existingCfg = JSON.parse(activeLessonRow.rowElement.querySelector('.lesson-desc-input').value || '{}') || {};
+        } catch (e) {
+            existingCfg = {};
+        }
+    }
+
+    var descPayload = '';
+    var sourceFileInp = null;
+
+    if (mediaType === 'video_mp4' && isClipVdoCourse) {
+        var mp4Inp = document.getElementById('modalLessonMp4File');
+        var fileName = existingCfg.file_name || '';
+        var fileSize = existingCfg.file_size || 0;
+        if (mp4Inp && mp4Inp.files && mp4Inp.files[0]) {
+            var fMp4 = mp4Inp.files[0];
+            if (!fMp4.name.toLowerCase().endsWith('.mp4')) {
+                alert('กรุณาเลือกไฟล์นามสกุล .mp4 เท่านั้น');
+                return;
+            }
+            fileName = fMp4.name;
+            fileSize = fMp4.size;
+            sourceFileInp = mp4Inp;
+        }
+        var durEl = document.getElementById('modalLessonDurationSec');
+        var minEl = document.getElementById('modalLessonMinWatchPct');
+        descPayload = JSON.stringify({
+            file_path: existingCfg.file_path || '',
+            file_name: fileName,
+            file_size: fileSize,
+            duration_sec: parseIntOrDefault(durEl ? durEl.value : 0, 0),
+            min_watch_pct: Math.min(100, Math.max(1, parseIntOrDefault(minEl ? minEl.value : 95, 95)))
+        });
+    } else if (mediaType === 'document_pdf') {
+        var pdfInp = document.getElementById('modalLessonPdfFile');
+        var pdfName = existingCfg.file_name || '';
+        var pdfSize = existingCfg.file_size || 0;
+        if (pdfInp.files && pdfInp.files[0]) {
+            var fPdf = pdfInp.files[0];
+            if (!fPdf.name.toLowerCase().endsWith('.pdf')) {
+                alert('กรุณาเลือกไฟล์นามสกุล .pdf เท่านั้น');
+                return;
+            }
+            pdfName = fPdf.name;
+            pdfSize = fPdf.size;
+            sourceFileInp = pdfInp;
+        }
+        descPayload = JSON.stringify({
+            file_path: existingCfg.file_path || '',
+            file_name: pdfName,
+            file_size: pdfSize,
+            require_scroll_end: document.getElementById('modalPdfRequireScroll').checked ? 1 : 0,
+            require_confirm: document.getElementById('modalPdfRequireConfirm').checked ? 1 : 0
+        });
     } else {
-        var topicBox = document.querySelectorAll('.topic-box')[activeLessonRow.topicIdx];
-        if (!topicBox) topicBox = document.querySelector('.topic-box:last-of-type');
+        descPayload = document.getElementById('modalLessonDesc').value.trim();
+    }
+
+    var parsedForBadge = null;
+    try { parsedForBadge = JSON.parse(descPayload); } catch (e) { parsedForBadge = null; }
+    var bInfo = getLessonBadgeInfo(mediaType, parsedForBadge);
+
+    if (activeLessonRow.rowElement) {
+        var rEl = activeLessonRow.rowElement;
+        var badgeEl = rEl.querySelector('.adm-badge');
+        if (badgeEl) badgeEl.innerText = bInfo.badgeText;
+        rEl.querySelector('.lesson-type-input').value = mediaType;
+        rEl.querySelector('.lesson-title-input').value = title;
+        rEl.querySelector('.lesson-desc-input').value = descPayload;
+
+        var mBadge = rEl.querySelector('.lesson-media-badge');
+        if (mBadge) {
+            mBadge.innerText = bInfo.mediaText;
+            mBadge.title = bInfo.mediaText;
+            mBadge.style.display = bInfo.mediaText ? 'inline-block' : 'none';
+        }
+
+        var targetFileInp = rEl.querySelector('.lesson-file-input');
+        if (sourceFileInp && targetFileInp) {
+            copyFilesToInput(sourceFileInp, targetFileInp);
+        }
+    } else {
+        var topicBoxes = document.querySelectorAll('.topic-box');
+        var topicBox = activeLessonRow.topicBox || topicBoxes[activeLessonRow.topicIdx] || document.querySelector('.topic-box:last-of-type');
         var listContainer = topicBox.querySelector('.lessons-list');
         
-        var html = '<div style="display:flex;gap:8px;margin-top:8px;align-items:center;background:#fff;padding:6px;border:1px solid #e2e8f0;border-radius:6px" class="lesson-row" draggable="true" ondragstart="drag(event)" ondragover="allowDrop(event)" ondrop="drop(event)">' +
+        var rowDiv = document.createElement('div');
+        rowDiv.className = 'lesson-row';
+        rowDiv.draggable = true;
+        rowDiv.style.cssText = 'display:flex;gap:8px;margin-top:8px;align-items:center;background:#fff;padding:6px;border:1px solid #e2e8f0;border-radius:6px';
+        rowDiv.setAttribute('ondragstart', 'drag(event)');
+        rowDiv.setAttribute('ondragover', 'allowDrop(event)');
+        rowDiv.setAttribute('ondrop', 'drop(event)');
+
+        // ★ เพิ่ม hidden input สำหรับ UID (ค่าว่าง) ★
+        rowDiv.innerHTML =
             '<span style="cursor:grab;color:#94a3b8;font-weight:bold;padding:0 4px" title="ลากเพื่อสลับตำแหน่ง">☰</span>' +
-            '<span class="adm-badge is-active" style="min-width:80px;text-align:center">บทเรียน</span>' +
-            '<input type="hidden" name="lesson_type[' + activeLessonRow.topicIdx + '][]" value="lesson">' +
-            '<input class="adm-input" name="lesson_title[' + activeLessonRow.topicIdx + '][]" value="' + title + '" readonly style="background:#f8fafc;cursor:pointer" onclick="openConfigModalFromRow(this)" title="คลิกเพื่อแก้ไข">' +
-            '<input type="hidden" name="lesson_desc[' + activeLessonRow.topicIdx + '][]" value="' + desc + '">' +
+            '<span class="adm-badge ' + bInfo.badgeClass + '" style="min-width:84px;text-align:center">' + escapeHtml(bInfo.badgeText) + '</span>' +
+            '<input type="hidden" class="lesson-uid-input" value="">' +
+            '<input type="hidden" class="lesson-type-input" value="' + escapeHtml(mediaType) + '">' +
+            '<input class="adm-input lesson-title-input" value="' + escapeHtml(title) + '" readonly style="background:#f8fafc;cursor:pointer" onclick="openConfigModalFromRow(this)" title="คลิกเพื่อแก้ไข">' +
+            '<span class="adm-small lesson-media-badge" style="color:#475569;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:' + (bInfo.mediaText ? 'inline-block' : 'none') + '" title="' + escapeHtml(bInfo.mediaText) + '">' + escapeHtml(bInfo.mediaText) + '</span>' +
+            '<input type="hidden" class="lesson-desc-input" value="' + escapeHtml(descPayload) + '">' +
+            '<input type="file" class="lesson-file-input" style="display:none">' +
             '<div style="display:flex;flex-direction:column;gap:2px">' +
             '<button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, \'up\')">▲</button>' +
             '<button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, \'down\')">▼</button></div>' +
             '<button type="button" class="adm-btn is-light is-sm" onclick="openConfigModalFromRow(this)">แก้ไข</button>' +
-            '<button type="button" class="adm-btn is-danger-ghost is-sm" onclick="this.closest(\'.lesson-row\').remove()">ลบ</button></div>';
-        listContainer.insertAdjacentHTML('beforeend', html);
+            '<button type="button" class="adm-btn is-danger-ghost is-sm" onclick="this.closest(\'.lesson-row\').remove()">ลบ</button>';
+
+        var newFileInp = rowDiv.querySelector('.lesson-file-input');
+        if (sourceFileInp && newFileInp) {
+            copyFilesToInput(sourceFileInp, newFileInp);
+        }
+
+        listContainer.appendChild(rowDiv);
     }
+
+    syncLessonFormNames();
     closeLessonModal();
 }
 
@@ -928,26 +1283,41 @@ function saveQuizModal() {
     var jsonPayload = JSON.stringify(quizSettings);
 
     if (activeLessonRow.rowElement) {
-        activeLessonRow.rowElement.querySelector('input[name*="lesson_title"]').value = title;
-        activeLessonRow.rowElement.querySelector('input[name*="lesson_desc"]').value = jsonPayload;
+        activeLessonRow.rowElement.querySelector('.lesson-title-input').value = title;
+        activeLessonRow.rowElement.querySelector('.lesson-desc-input').value = jsonPayload;
     } else {
-        var topicBox = document.querySelectorAll('.topic-box')[activeLessonRow.topicIdx];
-        if (!topicBox) topicBox = document.querySelector('.topic-box:last-of-type');
+        var topicBoxes = document.querySelectorAll('.topic-box');
+        var topicBox = activeLessonRow.topicBox || topicBoxes[activeLessonRow.topicIdx] || document.querySelector('.topic-box:last-of-type');
         var listContainer = topicBox.querySelector('.lessons-list');
         
-        var html = '<div style="display:flex;gap:8px;margin-top:8px;align-items:center;background:#fff;padding:6px;border:1px solid #e2e8f0;border-radius:6px" class="lesson-row" draggable="true" ondragstart="drag(event)" ondragover="allowDrop(event)" ondrop="drop(event)">' +
+        var rowDiv = document.createElement('div');
+        rowDiv.className = 'lesson-row';
+        rowDiv.draggable = true;
+        rowDiv.style.cssText = 'display:flex;gap:8px;margin-top:8px;align-items:center;background:#fff;padding:6px;border:1px solid #e2e8f0;border-radius:6px';
+        rowDiv.setAttribute('ondragstart', 'drag(event)');
+        rowDiv.setAttribute('ondragover', 'allowDrop(event)');
+        rowDiv.setAttribute('ondrop', 'drop(event)');
+
+        // ★ เพิ่ม hidden input สำหรับ UID (ค่าว่าง) ★
+        rowDiv.innerHTML =
             '<span style="cursor:grab;color:#94a3b8;font-weight:bold;padding:0 4px" title="ลากเพื่อสลับตำแหน่ง">☰</span>' +
-            '<span class="adm-badge is-draft" style="min-width:80px;text-align:center">แบบทดสอบ</span>' +
-            '<input type="hidden" name="lesson_type[' + activeLessonRow.topicIdx + '][]" value="quiz">' +
-            '<input class="adm-input" name="lesson_title[' + activeLessonRow.topicIdx + '][]" value="' + title + '" readonly style="background:#f8fafc;cursor:pointer" onclick="openConfigModalFromRow(this)" title="คลิกเพื่อแก้ไข">' +
-            '<input type="hidden" name="lesson_desc[' + activeLessonRow.topicIdx + '][]" value=\'' + jsonPayload.replace(/'/g, "&#39;") + '\'>' +
+            '<span class="adm-badge is-draft" style="min-width:84px;text-align:center">แบบทดสอบ</span>' +
+            '<input type="hidden" class="lesson-uid-input" value="">' +
+            '<input type="hidden" class="lesson-type-input" value="quiz">' +
+            '<input class="adm-input lesson-title-input" value="' + escapeHtml(title) + '" readonly style="background:#f8fafc;cursor:pointer" onclick="openConfigModalFromRow(this)" title="คลิกเพื่อแก้ไข">' +
+            '<span class="adm-small lesson-media-badge" style="display:none"></span>' +
+            '<input type="hidden" class="lesson-desc-input" value="' + escapeHtml(jsonPayload) + '">' +
+            '<input type="file" class="lesson-file-input" style="display:none">' +
             '<div style="display:flex;flex-direction:column;gap:2px">' +
             '<button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, \'up\')">▲</button>' +
             '<button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, \'down\')">▼</button></div>' +
             '<button type="button" class="adm-btn is-light is-sm" onclick="openConfigModalFromRow(this)">แก้ไข</button>' +
-            '<button type="button" class="adm-btn is-danger-ghost is-sm" onclick="this.closest(\'.lesson-row\').remove()">ลบ</button></div>';
-        listContainer.insertAdjacentHTML('beforeend', html);
+            '<button type="button" class="adm-btn is-danger-ghost is-sm" onclick="this.closest(\'.lesson-row\').remove()">ลบ</button>';
+
+        listContainer.appendChild(rowDiv);
     }
+
+    syncLessonFormNames();
     closeQuizModal();
 }
 
@@ -997,7 +1367,7 @@ function renderAnswerInputs(existingAnswers = null) {
     } else if (type === 'เติมคำในช่องว่าง') {
         var fillVal = existingAnswers ? existingAnswers[0] : '';
         html = '<label class="adm-label">คำตอบที่ถูกต้อง (สำหรับตรวจคำตอบ)</label>' +
-               '<input class="adm-input" id="ansFillBlank" value="' + (fillVal||'') + '" placeholder="พิมพ์คำตอบที่ถูกต้อง...">';
+               '<input class="adm-input" id="ansFillBlank" value="' + escapeHtml(fillVal||'') + '" placeholder="พิมพ์คำตอบที่ถูกต้อง...">';
     } else if (type === 'การจับคู่') {
         var pairs = Array.isArray(existingAnswers) ? existingAnswers : [{leftText:'', leftImg:'', rightText:'', rightImg:''}];
         html = '<label class="adm-label">กำหนดคู่ที่ถูกต้อง (ใส่ข้อความ หรือแนบรูปภาพ อย่างใดอย่างหนึ่งหรือทั้งสองอย่างในแต่ละฝั่ง)</label><div id="pairs-builder"></div>' +
@@ -1038,10 +1408,10 @@ function addChoiceRow(text, image, correct, type) {
     row.style.cssText = 'display:flex;gap:8px;margin-top:8px;align-items:center;background:#fff;padding:8px;border:1px solid #cbd5e1;border-radius:6px';
     row.className = 'choice-row';
     row.innerHTML = '<input type="' + inputType + '" name="ansCorrect" ' + (correct?'checked':'') + ' title="เลือกข้อที่ถูกต้อง"> ' +
-                    '<input class="adm-input choice-text" value="' + text + '" placeholder="พิมพ์ตัวเลือก..." style="flex:1"> ' +
+                    '<input class="adm-input choice-text" value="' + escapeHtml(text) + '" placeholder="พิมพ์ตัวเลือก..." style="flex:1"> ' +
                     '<div style="display:flex;align-items:center;gap:6px">' +
                     '<img id="' + uniqueId + '" src="' + (image || '#') + '" style="height:100px;width:auto;object-fit:contain;border-radius:4px;display:' + (image?'block':'none') + '"> ' +
-                    '<input type="file" accept="image/*" style="width:180px;font-size:12px" onchange="handleImagePreview(this, \'' + uniqueId + '\')" data-base64="' + (image||'') + '">' +
+                    '<input type="file" accept="image/*" style="width:180px;font-size:12px" onchange="handleImagePreview(this, \'' + uniqueId + '\')" data-base64="' + escapeHtml(image||'') + '">' +
                     '</div> ' +
                     '<button type="button" class="adm-btn is-danger-ghost is-sm" onclick="this.closest(\'.choice-row\').remove()">&times;</button>';
     cb.appendChild(row);
@@ -1056,12 +1426,12 @@ function addPairRow(leftText, leftImg, rightText, rightImg) {
     row.style.cssText = 'display:flex;gap:8px;margin-top:8px;align-items:center;background:#fff;padding:8px;border:1px solid #cbd5e1;border-radius:6px';
     row.className = 'pair-row';
     row.innerHTML = '<div style="flex:1;display:flex;flex-direction:column;gap:6px">' +
-                    '<input class="adm-input pair-left-text" value="' + leftText + '" placeholder="ฝั่งซ้าย (ข้อความ)">' +
-                    '<div style="display:flex;align-items:center;gap:6px"><img id="' + idL + '" src="' + (leftImg||'#') + '" style="height:100px;width:auto;object-fit:contain;border-radius:4px;display:' + (leftImg?'block':'none') + '"><input type="file" accept="image/*" style="font-size:11px" onchange="handleImagePreview(this, \'' + idL + '\')" data-base64="' + (leftImg||'') + '"></div>' +
+                    '<input class="adm-input pair-left-text" value="' + escapeHtml(leftText) + '" placeholder="ฝั่งซ้าย (ข้อความ)">' +
+                    '<div style="display:flex;align-items:center;gap:6px"><img id="' + idL + '" src="' + (leftImg||'#') + '" style="height:100px;width:auto;object-fit:contain;border-radius:4px;display:' + (leftImg?'block':'none') + '"><input type="file" accept="image/*" style="font-size:11px" onchange="handleImagePreview(this, \'' + idL + '\')" data-base64="' + escapeHtml(leftImg||'') + '"></div>' +
                     '</div> <span>=</span> ' +
                     '<div style="flex:1;display:flex;flex-direction:column;gap:6px">' +
-                    '<input class="adm-input pair-right-text" value="' + rightText + '" placeholder="ฝั่งขวา (ข้อความ)">' +
-                    '<div style="display:flex;align-items:center;gap:6px"><img id="' + idR + '" src="' + (rightImg||'#') + '" style="height:100px;width:auto;object-fit:contain;border-radius:4px;display:' + (rightImg?'block':'none') + '"><input type="file" accept="image/*" style="font-size:11px" onchange="handleImagePreview(this, \'' + idR + '\')" data-base64="' + (rightImg||'') + '"></div>' +
+                    '<input class="adm-input pair-right-text" value="' + escapeHtml(rightText) + '" placeholder="ฝั่งขวา (ข้อความ)">' +
+                    '<div style="display:flex;align-items:center;gap:6px"><img id="' + idR + '" src="' + (rightImg||'#') + '" style="height:100px;width:auto;object-fit:contain;border-radius:4px;display:' + (rightImg?'block':'none') + '"><input type="file" accept="image/*" style="font-size:11px" onchange="handleImagePreview(this, \'' + idR + '\')" data-base64="' + escapeHtml(rightImg||'') + '"></div>' +
                     '</div> ' +
                     '<button type="button" class="adm-btn is-danger-ghost is-sm" onclick="this.closest(\'.pair-row\').remove()">&times;</button>';
     pb.appendChild(row);
@@ -1075,10 +1445,10 @@ function addSortRow(text, image) {
     row.style.cssText = 'display:flex;gap:8px;margin-top:8px;align-items:center;background:#fff;padding:8px;border:1px solid #cbd5e1;border-radius:6px';
     row.className = 'sort-row';
     row.innerHTML = '<span style="cursor:grab;color:#94a3b8;font-weight:bold">☰</span> ' +
-                    '<input class="adm-input sort-text" value="' + text + '" placeholder="พิมพ์ข้อความ..." style="flex:1"> ' +
+                    '<input class="adm-input sort-text" value="' + escapeHtml(text) + '" placeholder="พิมพ์ข้อความ..." style="flex:1"> ' +
                     '<div style="display:flex;align-items:center;gap:6px">' +
                     '<img id="' + idS + '" src="' + (image||'#') + '" style="height:100px;width:auto;object-fit:contain;border-radius:4px;display:' + (image?'block':'none') + '"> ' +
-                    '<input type="file" accept="image/*" style="width:160px;font-size:11px" onchange="handleImagePreview(this, \'' + idS + '\')" data-base64="' + (image||'') + '">' +
+                    '<input type="file" accept="image/*" style="width:160px;font-size:11px" onchange="handleImagePreview(this, \'' + idS + '\')" data-base64="' + escapeHtml(image||'') + '">' +
                     '</div> ' +
                     '<div style="display:flex;flex-direction:column;gap:2px">' +
                     '<button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px" onclick="moveSortRow(this, \'up\')">▲</button>' +
@@ -1171,7 +1541,7 @@ function renderQuestionsListUI() {
     var html = '';
     currentQuestionsList.forEach((q, idx) => {
         html += '<div style="background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:6px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">' +
-                '<div><strong>ข้อ ' + (idx + 1) + ':</strong> ' + q.text + ' <span class="adm-badge is-active" style="margin-left:8px">' + q.type + '</span></div>' +
+                '<div><strong>ข้อ ' + (idx + 1) + ':</strong> ' + q.text + ' <span class="adm-badge is-active" style="margin-left:8px">' + escapeHtml(q.type) + '</span></div>' +
                 '<div style="display:flex;gap:6px">' +
                 '<button type="button" class="adm-btn is-light is-sm" onclick="openQuestionModalForEdit(' + idx + ')">แก้ไข</button>' +
                 '<button type="button" class="adm-btn is-danger-ghost is-sm" onclick="deleteQuestionItem(' + idx + ')">ลบ</button></div></div>';
@@ -1196,6 +1566,7 @@ function moveItem(btn, direction) {
         var next = row.nextElementSibling;
         if (next) { container.insertBefore(next, row); }
     }
+    syncLessonFormNames();
 }
 
 function allowDrop(ev) { ev.preventDefault(); }
@@ -1213,6 +1584,7 @@ function drop(ev) {
         } else {
             container.insertBefore(draggedRow, targetRow);
         }
+        syncLessonFormNames();
     }
 }
 

@@ -20,6 +20,7 @@ $menu = [
     'order_batches' => ['คำสั่งซื้อ (แยกตามรุ่นวันที่อบรม)', 'admin/order_batches'],
     'payments'      => ['รายการแจ้งชำระเงิน', 'admin/payments'],
     'categories'    => ['หมวดหมู่ (Tags)', 'admin/categories'],
+    'evaluations'    => ['แบบประเมินผลการฝึกอบรม', 'admin/evaluations'],
     'settings'      => ['ตั้งค่ามาตรฐาน', 'admin/settings'],
     'trash'         => ['ถังขยะ', 'admin/trash'],
 ];

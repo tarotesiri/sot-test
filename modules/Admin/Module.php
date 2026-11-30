@@ -6,7 +6,7 @@
  * Description : Module Admin
  * ====================================================================
  * Author : TaRote SiRi
- * Version : 5.24.0
+ * Version : 5.26.0
  * ====================================================================
 **/
 declare(strict_types=1);
@@ -18,6 +18,7 @@ use App\Core\ModuleInterface;
 use Modules\Admin\Controllers\AdminController;
 use Modules\Admin\Controllers\CategoryController;
 use Modules\Admin\Controllers\CourseController;
+use Modules\Admin\Controllers\EvaluationController;
 use Modules\Admin\Controllers\SettingController;
 use Modules\Admin\Controllers\TrashController;
 use Modules\Admin\Controllers\PaymentController;
@@ -31,9 +32,11 @@ final class Module implements ModuleInterface
         $c  = CourseController::class;
         $g  = CategoryController::class;
         $s  = SettingController::class;
+        $e  = EvaluationController::class;
         $cp = '/admin/courses/{id}';
         $gp = '/admin/categories/{id}';
         $op = '/admin/orders/{id}';
+        $ep = '/admin/evaluations/{id}';
 
         $r->get('/admin', [AdminController::class, 'index'], 'admin.dashboard');
         $r->get('/admin/courses', [$c, 'index'], 'admin.courses.index');
@@ -66,6 +69,16 @@ final class Module implements ModuleInterface
 
         $r->get('/admin/payments', [PaymentController::class, 'index'], 'admin.payments.index');
         $r->post('/admin/payments/update', [PaymentController::class, 'update'], 'admin.payments.update');
+
+        $r->get('/admin/evaluations', [$e, 'index'], 'admin.evaluations.index');
+        $r->get('/admin/evaluations/create', [$e, 'form'], 'admin.evaluations.create');
+        $r->post('/admin/evaluations/store', [$e, 'save'], 'admin.evaluations.store');
+        $r->get($ep . '/edit', [$e, 'form'], 'admin.evaluations.edit');
+        $r->post($ep . '/update', [$e, 'save'], 'admin.evaluations.update');
+        $r->post($ep . '/delete', [$e, 'delete'], 'admin.evaluations.delete');
+        $r->post('/admin/evaluations/bind-batch', [$e, 'bindBatch'], 'admin.evaluations.bind_batch');
+        $r->post('/admin/evaluations/zoom-summary', [$e, 'storeZoomBatchSummary'], 'admin.evaluations.zoom_summary');
+        $r->post('/admin/evaluations/unbind/{bindingId}', [$e, 'unbindBatch'], 'admin.evaluations.unbind');
 
         $r->get('/admin/categories', [$g, 'index'], 'admin.categories.index');
         $r->post('/admin/categories/store', [$g, 'store'], 'admin.categories.store');

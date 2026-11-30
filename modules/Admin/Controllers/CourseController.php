@@ -3,10 +3,10 @@
  * ====================================================================
  * Project Name : SIAM Online Training
  * File Name : CourseController.php
- * Description : Course Controller
+ * Description : Course Controller (Supports video_mp4 [clip_vdo only] & document_pdf in topics_json + Draft Recovery + Permanent UID)
  * ====================================================================
  * Author : TaRote SiRi
- * Version : 5.23.0
+ * Version : 5.27.0-safe-draft-uid
  * ====================================================================
 **/
 declare(strict_types=1);
@@ -19,16 +19,210 @@ use Modules\Admin\Models\BatchAdminModel;
 use Modules\Admin\Models\SettingAdminModel;
 use Modules\Admin\Support\AdminHelper as H;
 use Modules\Admin\Support\Uploader;
+use PDO;
 use RuntimeException;
+use Throwable;
 
 final class CourseController extends AdminBaseController
 {
     private const PER_PAGE = 20;
+    private const MAX_MP4_BYTES = 524288000; // 500 MB ต่อ 1 คลิป (ปรับตาม php.ini ได้)
+    private const MAX_PDF_BYTES = 52428800;  // 50 MB ต่อ 1 ไฟล์ PDF
+    private const DRAFT_SESSION_KEY = '_sot_batch_draft';
 
     private function admCourses(): CourseAdminModel { return new CourseAdminModel($this->db()); }
     private function admCategories(): CategoryAdminModel { return new CategoryAdminModel($this->db()); }
     private function admBatches(): BatchAdminModel { return new BatchAdminModel($this->db()); }
     private function admSettings(): SettingAdminModel { return new SettingAdminModel($this->db()); }
+
+    private function pdoHandle(): ?PDO
+    {
+        $db = $this->db();
+        if ($db instanceof PDO) {
+            return $db;
+        }
+        if (is_object($db)) {
+            if (method_exists($db, 'pdo') && $db->pdo() instanceof PDO) {
+                return $db->pdo();
+            }
+            if (method_exists($db, 'getPdo') && $db->getPdo() instanceof PDO) {
+                return $db->getPdo();
+            }
+        }
+        return null;
+    }
+
+    private function tableName(string $name): string
+    {
+        if (method_exists(H::class, 'table')) {
+            return (string)H::table($name);
+        }
+        $prefix = (defined('DB_PREFIX') && is_string(DB_PREFIX) && DB_PREFIX !== '')
+            ? DB_PREFIX
+            : 'sot_';
+        return $prefix . ltrim($name, '_');
+    }
+
+    private function batchHasColumn(string $column): bool
+    {
+        static $cols = null;
+        if ($cols === null) {
+            $cols = [];
+            $pdo = $this->pdoHandle();
+            if ($pdo instanceof PDO) {
+                try {
+                    $tBatches = $this->tableName('course_batches');
+                    foreach ($pdo->query("SHOW COLUMNS FROM `{$tBatches}`")->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                        if (!empty($row['Field'])) {
+                            $cols[(string)$row['Field']] = true;
+                        }
+                    }
+                } catch (Throwable) {}
+            }
+        }
+        return isset($cols[$column]);
+    }
+
+    private function iniSizeToBytes(string $val): int
+    {
+        $trimmed = trim($val);
+        if ($trimmed === '') {
+            return 0;
+        }
+        $last = strtolower(substr($trimmed, -1));
+        $num = (float)$trimmed;
+        return match ($last) {
+            'g' => (int)round($num * 1024 * 1024 * 1024),
+            'm' => (int)round($num * 1024 * 1024),
+            'k' => (int)round($num * 1024),
+            default => (int)round($num),
+        };
+    }
+
+    private function saveBatchDraft(int $courseId, int $batchId, array $payload): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            @session_start();
+        }
+        $key = $courseId . ':' . $batchId;
+        $_SESSION[self::DRAFT_SESSION_KEY][$key] = [
+            'saved_at' => time(),
+            'data'     => $payload,
+        ];
+    }
+
+    private function pullBatchDraft(int $courseId, int $batchId): ?array
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            @session_start();
+        }
+        $key = $courseId . ':' . $batchId;
+        $entry = $_SESSION[self::DRAFT_SESSION_KEY][$key] ?? null;
+        unset($_SESSION[self::DRAFT_SESSION_KEY][$key]);
+        if (!is_array($entry) || !is_array($entry['data'] ?? null)) {
+            return null;
+        }
+        // เก็บ draft ไว้ไม่เกิน 30 นาที
+        if ((time() - (int)($entry['saved_at'] ?? 0)) > 1800) {
+            return null;
+        }
+        return $entry['data'];
+    }
+
+    private function buildTopicsJsonFromPost(array $post): string
+    {
+        $topicTitles = is_array($post['topic_title'] ?? null) ? $post['topic_title'] : [];
+        $topicSummaries = is_array($post['topic_summary'] ?? null) ? $post['topic_summary'] : [];
+        $topicsData = [];
+
+        foreach ($topicTitles as $i => $rawTitle) {
+            $tTitle = trim((string)$rawTitle);
+            if ($tTitle === '') {
+                continue;
+            }
+            $tSum = trim((string)($topicSummaries[$i] ?? ''));
+            $lNames = is_array($post['lesson_title'][$i] ?? null) ? $post['lesson_title'][$i] : [];
+            $lTypes = is_array($post['lesson_type'][$i] ?? null) ? $post['lesson_type'][$i] : [];
+            $lDescs = is_array($post['lesson_desc'][$i] ?? null) ? $post['lesson_desc'][$i] : [];
+            $lessons = [];
+
+            foreach ($lNames as $j => $rawLName) {
+                $lName = trim((string)$rawLName);
+                if ($lName === '') {
+                    continue;
+                }
+                $lessons[] = [
+                    'uid'         => bin2hex(random_bytes(8)), // ★ สร้าง UID สำหรับ Draft
+                    'title'       => $lName,
+                    'type'        => (string)($lTypes[$j] ?? 'lesson') ?: 'lesson',
+                    'description' => (string)($lDescs[$j] ?? ''),
+                ];
+            }
+
+            $topicsData[] = [
+                'title'   => $tTitle,
+                'summary' => $tSum,
+                'lessons' => $lessons,
+            ];
+        }
+
+        return json_encode($topicsData, JSON_UNESCAPED_UNICODE) ?: '[]';
+    }
+
+    private function mergeDraftIntoBatch(array $batch, ?array $draft): array
+    {
+        if (!is_array($draft) || $draft === []) {
+            return $batch;
+        }
+        $fields = [
+            'batch_no', 'date_start', 'date_text', 'time_text', 'duration_text',
+            'location_text', 'description', 'document_title', 'evaluation_id', 'survey_id',
+            'price_type', 'payment_type', 'price_1', 'price_2', 'price_3', 'price_4',
+            'status_1', 'status_2', 'status_3', 'status_4',
+            'capacity_1', 'capacity_2', 'capacity_3', 'capacity_4',
+            'remark', 'status', 'published_at',
+        ];
+        foreach ($fields as $f) {
+            if (array_key_exists($f, $draft)) {
+                $batch[$f] = $draft[$f];
+            }
+        }
+        foreach (['limit_enabled_1', 'limit_enabled_2', 'limit_enabled_3', 'limit_enabled_4'] as $limKey) {
+            if (array_key_exists($limKey, $draft)) {
+                $batch[$limKey] = !empty($draft[$limKey]) ? 1 : 0;
+            }
+        }
+        if (!empty($draft['topics_json']) && is_string($draft['topics_json'])) {
+            $batch['topics_json'] = $draft['topics_json'];
+        }
+        $certSet = H::decodeJsonSafe($batch['cert_settings'] ?? '');
+        if (!is_array($certSet)) {
+            $certSet = ['name_x' => 100, 'name_y' => 200, 'date_x' => 100, 'date_y' => 300];
+        }
+        if (isset($draft['cert_name_x'])) { $certSet['name_x'] = (int)$draft['cert_name_x']; }
+        if (isset($draft['cert_name_y'])) { $certSet['name_y'] = (int)$draft['cert_name_y']; }
+        if (isset($draft['cert_date_x'])) { $certSet['date_x'] = (int)$draft['cert_date_x']; }
+        if (isset($draft['cert_date_y'])) { $certSet['date_y'] = (int)$draft['cert_date_y']; }
+        $batch['cert_settings'] = json_encode($certSet, JSON_UNESCAPED_UNICODE);
+
+        return $batch;
+    }
+
+    private function masterEvaluationOptions(): array
+    {
+        $pdo = $this->pdoHandle();
+        if (!$pdo instanceof PDO) {
+            return [];
+        }
+        try {
+            $tEval = $this->tableName('evaluations');
+            $stmt = $pdo->query("SELECT id, code, title, eval_type, is_active FROM `{$tEval}` ORDER BY is_active DESC, id DESC");
+            $rows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+            return is_array($rows) ? $rows : [];
+        } catch (Throwable) {
+            return [];
+        }
+    }
 
     private function admEditable(string $id): array
     {
@@ -38,6 +232,11 @@ final class CourseController extends AdminBaseController
             H::redirect('admin/courses');
         }
         return $course;
+    }
+
+    private function isClipVdoCourse(array $course): bool
+    {
+        return (string)($course['type'] ?? '') === 'clip_vdo';
     }
 
     public function index(): string
@@ -137,7 +336,7 @@ final class CourseController extends AdminBaseController
         H::redirect('admin/trash');
     }
 
-    /* ======================== จัดการรุ่น (Batches v.5.23) ======================== */
+    /* ======================== จัดการรุ่น (Batches) ======================== */
     public function createBatch(string $id): string
     {
         $this->admGuard();
@@ -151,10 +350,15 @@ final class CourseController extends AdminBaseController
         ];
         $batch['cert_settings'] = json_encode($certSet);
         $batch['published_at'] = date('Y-m-d H:i:s');
+        $batch = $this->mergeDraftIntoBatch($batch, $this->pullBatchDraft((int)$course['id'], 0));
 
         return $this->admPage('courses/batch_form', [
-            'course' => $course, 'batch' => $batch, 'isNew' => true,
+            'course' => $course,
+            'batch' => $batch,
+            'isNew' => true,
+            'isClipVdo' => $this->isClipVdoCourse($course),
             'defaultPaymentDays' => $defaultPaymentDays,
+            'masterEvaluations' => $this->masterEvaluationOptions(),
         ], 'เพิ่มรุ่นอบรม', 'courses');
     }
 
@@ -165,26 +369,55 @@ final class CourseController extends AdminBaseController
         $batch = ctype_digit($bid) ? $this->admBatches()->find((int)$bid, (int)$course['id']) : null;
         if (!$batch) { H::flash('error', 'ไม่พบรุ่นอบรม'); H::redirect('admin/courses/' . $course['id'] . '/edit'); }
         
+        $batch = $this->mergeDraftIntoBatch($batch, $this->pullBatchDraft((int)$course['id'], (int)$batch['id']));
         $settings = $this->admSettings();
         $defaultPaymentDays = (int) $settings->get('default_payment_days', '20');
 
         return $this->admPage('courses/batch_form', [
-            'course' => $course, 'batch' => $batch, 'isNew' => false,
+            'course' => $course,
+            'batch' => $batch,
+            'isNew' => false,
+            'isClipVdo' => $this->isClipVdoCourse($course),
             'defaultPaymentDays' => $defaultPaymentDays,
+            'masterEvaluations' => $this->masterEvaluationOptions(),
         ], 'แก้ไขรุ่นอบรม', 'courses');
     }
 
     public function storeBatch(string $id): void
     {
         $this->admGuard();
-        $cid = (int) $this->admEditable($id)['id'];
-        [$data, $errors] = $this->admCollectBatch(null);
-        if ($errors !== []) {
-            foreach ($errors as $e) { H::flash('error', $e); }
-            H::redirect('admin/courses/' . $cid . '/batches/create');
+        $course = $this->admEditable($id);
+        $cid = (int) $course['id'];
+        $redirectUrl = 'admin/courses/' . $cid . '/batches/create';
+
+        $postMax = $this->iniSizeToBytes((string)ini_get('post_max_size'));
+        $contentLen = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+        if ($postMax > 0 && $contentLen > $postMax) {
+            H::flash('error', 'ขนาดข้อมูลที่ส่งเกินลิมิต post_max_size ของเซิร์ฟเวอร์ (' . ini_get('post_max_size') . ') กรุณาเพิ่มค่าใน php.ini');
+            H::redirect($redirectUrl);
         }
-        $data['course_id'] = $cid;
-        $this->admBatches()->create($data);
+
+        [$data, $errors] = $this->admCollectBatch(null, $cid, $this->isClipVdoCourse($course));
+        if ($errors !== []) {
+            $draft = $data;
+            $draft['cert_name_x'] = H::inInt('cert_name_x');
+            $draft['cert_name_y'] = H::inInt('cert_name_y');
+            $draft['cert_date_x'] = H::inInt('cert_date_x');
+            $draft['cert_date_y'] = H::inInt('cert_date_y');
+            $this->saveBatchDraft($cid, 0, $draft);
+            foreach ($errors as $e) { H::flash('error', $e); }
+            H::redirect($redirectUrl);
+        }
+
+        try {
+            $data['course_id'] = $cid;
+            $this->admBatches()->create($data);
+        } catch (Throwable $e) {
+            $this->saveBatchDraft($cid, 0, $data);
+            H::flash('error', 'บันทึกรุ่นไม่สำเร็จ: ' . $e->getMessage());
+            H::redirect($redirectUrl);
+        }
+
         H::flash('success', 'บันทึกสำเร็จ: เพิ่มรุ่นอบรมเรียบร้อยแล้ว');
         H::redirect('admin/courses/' . $cid . '/edit');
     }
@@ -192,17 +425,43 @@ final class CourseController extends AdminBaseController
     public function updateBatch(string $id, string $bid): void
     {
         $this->admGuard();
-        $cid = (int) $this->admEditable($id)['id'];
+        $course = $this->admEditable($id);
+        $cid = (int) $course['id'];
         $bId = ctype_digit($bid) ? (int)$bid : 0;
         $oldBatch = $this->admBatches()->find($bId, $cid);
         if (!$oldBatch) { H::flash('error', 'ไม่พบรุ่นอบรม'); H::redirect('admin/courses/' . $cid . '/edit'); }
 
-        [$data, $errors] = $this->admCollectBatch($oldBatch);
-        if ($errors !== []) {
-            foreach ($errors as $e) { H::flash('error', $e); }
-            H::redirect('admin/courses/' . $cid . '/batches/' . $bId . '/edit');
+        $redirectUrl = 'admin/courses/' . $cid . '/batches/' . $bId . '/edit';
+        $postMax = $this->iniSizeToBytes((string)ini_get('post_max_size'));
+        $contentLen = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+        if ($postMax > 0 && $contentLen > $postMax) {
+            $draft = $_POST;
+            $draft['topics_json'] = $this->buildTopicsJsonFromPost($_POST);
+            $this->saveBatchDraft($cid, $bId, $draft);
+            H::flash('error', 'ขนาดข้อมูลที่ส่งเกินลิมิต post_max_size (' . ini_get('post_max_size') . ') ระบบเก็บข้อมูลร่างไว้ให้แล้ว กรุณาเพิ่มค่าใน php.ini แล้วกดบันทึกอีกครั้ง');
+            H::redirect($redirectUrl);
         }
-        $this->admBatches()->update($bId, $data);
+
+        [$data, $errors] = $this->admCollectBatch($oldBatch, $cid, $this->isClipVdoCourse($course));
+        if ($errors !== []) {
+            $draft = $data;
+            $draft['cert_name_x'] = H::inInt('cert_name_x');
+            $draft['cert_name_y'] = H::inInt('cert_name_y');
+            $draft['cert_date_x'] = H::inInt('cert_date_x');
+            $draft['cert_date_y'] = H::inInt('cert_date_y');
+            $this->saveBatchDraft($cid, $bId, $draft);
+            foreach ($errors as $e) { H::flash('error', $e); }
+            H::redirect($redirectUrl);
+        }
+
+        try {
+            $this->admBatches()->update($bId, $data);
+        } catch (Throwable $e) {
+            $this->saveBatchDraft($cid, $bId, $data);
+            H::flash('error', 'อัปเดตรุ่นไม่สำเร็จ: ' . $e->getMessage());
+            H::redirect($redirectUrl);
+        }
+
         H::flash('success', 'บันทึกสำเร็จ: อัปเดตข้อมูลรุ่นอบรมเรียบร้อยแล้ว');
         H::redirect('admin/courses/' . $cid . '/edit');
     }
@@ -228,6 +487,25 @@ final class CourseController extends AdminBaseController
         $newData['cert_template'] = null;
         $newData['published_at'] = date('Y-m-d H:i:s');
 
+        $topics = H::decodeJsonSafe($oldBatch['topics_json'] ?? '');
+        foreach ($topics as &$top) {
+            if (!is_array($top)) continue;
+            foreach (($top['lessons'] ?? []) as &$les) {
+                if (!is_array($les)) continue;
+                $lType = (string)($les['type'] ?? '');
+                if (in_array($lType, ['video_mp4', 'document_pdf'], true)) {
+                    $cfg = $this->decodeLessonConfig($les['description'] ?? '');
+                    $cfg['file_path'] = '';
+                    $cfg['file_name'] = '';
+                    $cfg['file_size'] = 0;
+                    $les['description'] = json_encode($cfg, JSON_UNESCAPED_UNICODE);
+                }
+            }
+            unset($les);
+        }
+        unset($top);
+        $newData['topics_json'] = json_encode($topics, JSON_UNESCAPED_UNICODE);
+
         $this->admBatches()->create($newData);
         H::flash('success', 'บันทึกสำเร็จ: คัดลอกรุ่นอบรมเรียบร้อยแล้ว');
         H::redirect('admin/courses/' . $cid . '/edit');
@@ -243,6 +521,7 @@ final class CourseController extends AdminBaseController
                 Uploader::delete($oldBatch['brochure_image'] ?? null);
                 Uploader::delete($oldBatch['cert_template'] ?? null);
                 Uploader::delete($oldBatch['document_file'] ?? null);
+                $this->deleteMediaFilesFromTopics($oldBatch['topics_json'] ?? '');
             }
             $this->admBatches()->delete((int)$bid);
         }
@@ -282,7 +561,7 @@ final class CourseController extends AdminBaseController
                 if ($cover) { Uploader::delete($cover); }
                 $cover = Uploader::upload($_FILES['cover_img'], 'courses/covers', 5242880, ['jpg', 'png', 'webp']);
             }
-        } catch (RuntimeException $e) {
+        } catch (Throwable $e) {
             $errors[] = $e->getMessage();
         }
 
@@ -315,7 +594,63 @@ final class CourseController extends AdminBaseController
         ];
     }
 
-    private function admCollectBatch(?array $old): array
+    private function decodeLessonConfig(mixed $raw): array
+    {
+        if (is_array($raw)) {
+            return $raw;
+        }
+        if (is_string($raw) && trim($raw) !== '') {
+            $dec = json_decode($raw, true);
+            if (is_array($dec)) {
+                return $dec;
+            }
+        }
+        return [];
+    }
+
+    private function collectExistingMediaPaths(mixed $topicsJson): array
+    {
+        $paths = [];
+        foreach (H::decodeJsonSafe($topicsJson) as $top) {
+            if (!is_array($top)) continue;
+            foreach (($top['lessons'] ?? []) as $les) {
+                if (!is_array($les)) continue;
+                $cfg = $this->decodeLessonConfig($les['description'] ?? '');
+                $fp = trim((string)($cfg['file_path'] ?? ''));
+                if ($fp !== '') {
+                    $paths[$fp] = true;
+                }
+            }
+        }
+        return $paths;
+    }
+
+    private function deleteMediaFilesFromTopics(mixed $topicsJson): void
+    {
+        foreach (array_keys($this->collectExistingMediaPaths($topicsJson)) as $fp) {
+            Uploader::delete($fp);
+        }
+    }
+
+    private function extractLessonUploadedFile(int $tIdx, int $lIdx): ?array
+    {
+        if (!isset($_FILES['lesson_media_file']) || !is_array($_FILES['lesson_media_file']['name'] ?? null)) {
+            return null;
+        }
+        $err = $_FILES['lesson_media_file']['error'][$tIdx][$lIdx] ?? UPLOAD_ERR_NO_FILE;
+        if ($err === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+        return [
+            'name'     => (string)($_FILES['lesson_media_file']['name'][$tIdx][$lIdx] ?? ''),
+            'type'     => (string)($_FILES['lesson_media_file']['type'][$tIdx][$lIdx] ?? ''),
+            'tmp_name' => (string)($_FILES['lesson_media_file']['tmp_name'][$tIdx][$lIdx] ?? ''),
+            'error'    => (int)$err,
+            'size'     => (int)($_FILES['lesson_media_file']['size'][$tIdx][$lIdx] ?? 0),
+        ];
+    }
+
+    private function admCollectBatch(?array $old, int $courseId = 0, bool $isClipVdo = false): array
     {
         $errors = [];
         $batchNo = H::in('batch_no', 100);
@@ -329,6 +664,14 @@ final class CourseController extends AdminBaseController
         $p3 = H::inFloat('price_3');
         $p4 = H::inFloat('price_4');
         $publishedAt = H::in('published_at');
+
+        $selectedEvalId = H::inInt('evaluation_id');
+        if ($selectedEvalId <= 0) {
+            $selectedEvalId = H::inInt('master_evaluation_id');
+        }
+        if ($selectedEvalId <= 0) {
+            $selectedEvalId = H::inInt('survey_id');
+        }
 
         $brochure = $old['brochure_image'] ?? '';
         if (H::in('remove_brochure') === '1') { Uploader::delete($brochure); $brochure = ''; }
@@ -352,7 +695,7 @@ final class CourseController extends AdminBaseController
                 if ($certTemp) { Uploader::delete($certTemp); }
                 $certTemp = Uploader::upload($_FILES['cert_file'], 'courses/certs', 10485760, ['jpg', 'png', 'webp', 'pdf']);
             }
-        } catch (RuntimeException $e) {
+        } catch (Throwable $e) {
             $errors[] = $e->getMessage();
         }
 
@@ -377,33 +720,152 @@ final class CourseController extends AdminBaseController
                     try {
                         $singleFile = ['name' => $files['name'][$i], 'type' => $files['type'][$i], 'tmp_name' => $files['tmp_name'][$i], 'error' => $files['error'][$i], 'size' => $files['size'][$i]];
                         $galleries[] = Uploader::upload($singleFile, 'courses/gallery', 5242880, ['jpg', 'png', 'webp']);
-                    } catch (RuntimeException) {}
+                    } catch (Throwable) {}
                 }
             }
         }
 
+        $oldMediaMap = $this->collectExistingMediaPaths($old['topics_json'] ?? '');
+        $keptMediaMap = [];
+
         $topicTitles = H::inArray('topic_title');
         $topicSummaries = H::inArray('topic_summary');
         $topicsData = [];
+        $subDirBase = 'courses/lessons/c' . max(0, $courseId);
+
         for ($i = 0; $i < count($topicTitles); $i++) {
             $tTitle = trim((string)($topicTitles[$i] ?? ''));
-            if ($tTitle !== '') {
-                $tSum = trim((string)($topicSummaries[$i] ?? ''));
-                $lNames = $_POST['lesson_title'][$i] ?? [];
-                $lTypes = $_POST['lesson_type'][$i] ?? [];
-                $lDescs = $_POST['lesson_desc'][$i] ?? [];
-                $lessons = [];
-                for ($j = 0; $j < count($lNames); $j++) {
-                    $lName = trim((string)($lNames[$j] ?? ''));
-                    if ($lName !== '') {
-                        $lessons[] = [
-                            'title' => $lName, 
-                            'type' => (string)($lTypes[$j] ?? 'lesson'),
-                            'description' => (string)($lDescs[$j] ?? '')
-                        ];
+            if ($tTitle === '') {
+                continue;
+            }
+            $tSum = trim((string)($topicSummaries[$i] ?? ''));
+            $lNames = $_POST['lesson_title'][$i] ?? [];
+            $lTypes = $_POST['lesson_type'][$i] ?? [];
+            $lDescs = $_POST['lesson_desc'][$i] ?? [];
+            $lUids  = $_POST['lesson_uid'][$i] ?? []; // ดึง UID ที่ส่งมาจากฟอร์ม (ถ้ามี)
+            $lessons = [];
+
+            for ($j = 0; $j < count($lNames); $j++) {
+                $lName = trim((string)($lNames[$j] ?? ''));
+                if ($lName === '') {
+                    continue;
+                }
+                $lType = (string)($lTypes[$j] ?? 'lesson');
+                $rawDesc = (string)($lDescs[$j] ?? '');
+                $uploadFile = $this->extractLessonUploadedFile((int)$i, (int)$j);
+
+                // ★★★ ระบบจัดการ UID ถาวร ★★★
+                $submittedUid = trim((string)($lUids[$j] ?? ''));
+                $existingUid = '';
+                
+                // 1. ถ้าฟอร์มส่ง UID มา ให้ใช้ค่านั้นเลย
+                if ($submittedUid !== '') {
+                    $existingUid = $submittedUid;
+                } else {
+                    // 2. ถ้าฟอร์มไม่ส่งมา ให้ค้นหา UID เดิมจาก Database (เทียบ Title และ Type)
+                    if ($old && !empty($old['topics_json'])) {
+                        $oldTopics = H::decodeJsonSafe($old['topics_json']);
+                        foreach ($oldTopics as $oTop) {
+                            foreach ($oTop['lessons'] ?? [] as $oLes) {
+                                if (($oLes['title'] ?? '') === $lName && ($oLes['type'] ?? '') === $lType) {
+                                    $existingUid = $oLes['uid'] ?? '';
+                                    break 2;
+                                }
+                            }
+                        }
                     }
                 }
-                $topicsData[] = ['title' => $tTitle, 'summary' => $tSum, 'lessons' => $lessons];
+                // 3. ถ้าหาไม่เจอจริงๆ ให้สร้างใหม่
+                if ($existingUid === '') {
+                    $existingUid = bin2hex(random_bytes(8));
+                }
+                // ★★★★★★★★★★★★★★★★★★★★★★★
+
+                if ($lType === 'video_mp4' && !$isClipVdo) {
+                    $errors[] = 'บทเรียนคลิปวิดีโอ (.mp4) ใช้ได้เฉพาะหลักสูตรประเภท clip_vdo เท่านั้น';
+                    continue;
+                }
+
+                if (($lType === 'video_mp4' && $isClipVdo) || $lType === 'document_pdf') {
+                    $cfg = $this->decodeLessonConfig($rawDesc);
+                    $existingPath = trim((string)($cfg['file_path'] ?? ''));
+                    $existingName = trim((string)($cfg['file_name'] ?? ''));
+                    $existingSize = (int)($cfg['file_size'] ?? 0);
+
+                    if ($uploadFile !== null) {
+                        if ($uploadFile['error'] !== UPLOAD_ERR_OK) {
+                            $errors[] = 'อัปโหลดไฟล์บทเรียน "' . $lName . '" ไม่สำเร็จ (รหัสข้อผิดพลาด ' . $uploadFile['error'] . ')';
+                        } else {
+                            $ext = strtolower(pathinfo($uploadFile['name'], PATHINFO_EXTENSION));
+                            try {
+                                if ($lType === 'video_mp4') {
+                                    if ($ext !== 'mp4') {
+                                        throw new RuntimeException('บทเรียนคลิปวิดีโอ "' . $lName . '" รองรับเฉพาะไฟล์ .mp4 เท่านั้น');
+                                    }
+                                    $savedPath = Uploader::upload($uploadFile, $subDirBase . '/mp4', self::MAX_MP4_BYTES, ['mp4']);
+                                } else {
+                                    if ($ext !== 'pdf') {
+                                        throw new RuntimeException('บทเรียนเอกสาร "' . $lName . '" รองรับเฉพาะไฟล์ .pdf เท่านั้น');
+                                    }
+                                    $savedPath = Uploader::upload($uploadFile, $subDirBase . '/pdf', self::MAX_PDF_BYTES, ['pdf']);
+                                }
+
+                                if ($existingPath !== '' && $existingPath !== $savedPath) {
+                                    Uploader::delete($existingPath);
+                                }
+                                $existingPath = $savedPath;
+                                $existingName = basename((string)$uploadFile['name']);
+                                $existingSize = (int)($uploadFile['size'] ?? 0);
+                            } catch (Throwable $e) {
+                                $errors[] = $e->getMessage();
+                            }
+                        }
+                    }
+
+                    if ($existingPath !== '') {
+                        $keptMediaMap[$existingPath] = true;
+                    }
+
+                    $normalizedCfg = $lType === 'video_mp4'
+                        ? [
+                            'file_path'     => $existingPath,
+                            'file_name'     => $existingName,
+                            'file_size'     => $existingSize,
+                            'duration_sec'  => max(0, (int)($cfg['duration_sec'] ?? 0)),
+                            'min_watch_pct' => min(100, max(1, (int)($cfg['min_watch_pct'] ?? 95))),
+                        ]
+                        : [
+                            'file_path'          => $existingPath,
+                            'file_name'          => $existingName,
+                            'file_size'          => $existingSize,
+                            'require_scroll_end' => !empty($cfg['require_scroll_end']) ? 1 : 1,
+                            'require_confirm'    => !empty($cfg['require_confirm']) ? 1 : 1,
+                        ];
+
+                    $lessons[] = [
+                        'uid'         => $existingUid, // ★ ใส่ UID ถาวร
+                        'title'       => $lName,
+                        'type'        => $lType,
+                        'description' => json_encode($normalizedCfg, JSON_UNESCAPED_UNICODE),
+                    ];
+                } else {
+                    $lessons[] = [
+                        'uid'         => $existingUid, // ★ ใส่ UID ถาวร
+                        'title'       => $lName,
+                        'type'        => $lType !== '' ? $lType : 'lesson',
+                        'description' => $rawDesc,
+                    ];
+                }
+            }
+
+            $topicsData[] = ['title' => $tTitle, 'summary' => $tSum, 'lessons' => $lessons];
+        }
+
+        if ($errors === []) {
+            foreach (array_keys($oldMediaMap) as $oldPath) {
+                if (!isset($keptMediaMap[$oldPath])) {
+                    Uploader::delete($oldPath);
+                }
             }
         }
 
@@ -438,8 +900,6 @@ final class CourseController extends AdminBaseController
             'gallery_images' => json_encode($galleries),
             'document_file' => $docFile !== '' ? $docFile : null,
             'document_title' => H::in('document_title', 255) ?: null,
-            'evaluation_id' => H::inInt('evaluation_id'),
-            'survey_id' => H::inInt('survey_id'),
             'cert_template' => $certTemp !== '' ? $certTemp : null,
             'cert_settings' => json_encode($certSettings),
             'price_type' => $priceType,
@@ -464,6 +924,14 @@ final class CourseController extends AdminBaseController
             'status' => H::in('status') ?: 'open',
             'published_at' => $publishedAt !== '' ? date('Y-m-d H:i:s', strtotime($publishedAt)) : date('Y-m-d H:i:s'),
         ];
+
+        if ($this->batchHasColumn('evaluation_id')) {
+            $data['evaluation_id'] = $selectedEvalId;
+        }
+        if ($this->batchHasColumn('survey_id')) {
+            $data['survey_id'] = $selectedEvalId;
+        }
+
         return [$data, $errors];
     }
     
