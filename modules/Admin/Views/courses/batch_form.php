@@ -3,10 +3,10 @@
  * ====================================================================
  * Project Name : SIAM Online Training
  * File Name : batch_form.php
- * Description : Batch Form v.5.27.1-vdo (Full + MP4 [clip_vdo only] & PDF Lessons + Master Evaluation + Permanent UID)
+ * Description : Batch Form v.5.27.6-vdo (Full + MP4 [clip_vdo only] & PDF Lessons + Master Evaluation + Permanent UID + Exam URL & Quiz Copy)
  * ====================================================================
  * Author : TaRote SiRi
- * Version : 5.27.1-vdo-uid
+ * Version : 5.27.6-vdo-uid
  * ====================================================================
 **/
 declare(strict_types=1);
@@ -35,6 +35,12 @@ if ($selectedEvalId <= 0 && !empty($batch['survey_id'])) {
 // อนุญาตให้เลือกและเพิ่มบทเรียนคลิปวิดีโอ (.mp4) เฉพาะหลักสูตรประเภท clip_vdo เท่านั้น
 $courseType = (string)($course['type'] ?? '');
 $isClipVdo = (bool)($isClipVdo ?? ($courseType === 'clip_vdo'));
+
+// Base path สำหรับสร้างลิงก์เต็มตาม ID รุ่น:
+// - บทเรียน: http://localhost/SOT/learn/{batch_id}?lesson={uid}
+// - แบบทดสอบ: http://localhost/SOT/learn/exam/{batch_id}/{uid}
+$batchLearnPath = H::url('learn/' . $bid);
+$batchExamBasePath = H::url('learn/exam/' . $bid);
 ?>
 <div class="adm-page-head">
     <h1><?= $isNew ? 'เพิ่มรุ่นอบรม' : 'แก้ไขรุ่น: ' . H::e($batch['batch_no']) ?></h1>
@@ -131,15 +137,19 @@ $isClipVdo = (bool)($isClipVdo ?? ($courseType === 'clip_vdo'));
                                                 <span style="cursor:grab;color:#94a3b8;font-weight:bold;padding:0 4px" title="ลากเพื่อสลับตำแหน่ง">☰</span>
                                                 <span class="adm-badge <?= $badgeClass ?>" style="min-width:84px;text-align:center"><?= H::e($badgeLabel) ?></span>
                                                 
-                                                <!-- ★ เพิ่ม hidden input สำหรับ UID ★ -->
                                                 <input type="hidden" class="lesson-uid-input" name="lesson_uid[<?= $ti ?>][]" value="<?= H::e($lUid) ?>">
-                                                
                                                 <input type="hidden" class="lesson-type-input" name="lesson_type[<?= $ti ?>][]" value="<?= H::e($lType) ?>">
                                                 <input class="adm-input lesson-title-input" name="lesson_title[<?= $ti ?>][]" value="<?= H::e($qTitle) ?>" readonly style="background:#f8fafc;cursor:pointer" onclick="openConfigModalFromRow(this)" title="คลิกเพื่อแก้ไข">
                                                 <span class="adm-small lesson-media-badge" style="color:#475569;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:<?= $mediaSummary !== '' ? 'inline-block' : 'none' ?>" title="<?= H::e($mediaSummary) ?>"><?= H::e($mediaSummary) ?></span>
                                                 <input type="hidden" class="lesson-desc-input" name="lesson_desc[<?= $ti ?>][]" value="<?= H::e($qDescStr) ?>">
                                                 <input type="file" class="lesson-file-input" name="lesson_media_file[<?= $ti ?>][<?= $li ?>]" style="display:none">
                                                 
+                                                <button type="button" class="adm-btn is-light is-sm lesson-copy-link-btn" data-uid="<?= H::e($lUid) ?>" onclick="copyLessonFullLink(this)" title="คัดลอกลิงก์เต็ม" style="white-space:nowrap;<?= $lUid === '' ? 'display:none;' : '' ?>">Copy link</button>
+
+                                                <?php if ($lType === 'quiz'): ?>
+                                                    <button type="button" class="adm-btn is-light is-sm" onclick="duplicateQuizRow(this)" title="คัดลอกแบบทดสอบพร้อมสร้าง UID ใหม่" style="white-space:nowrap">Copy แบบทดสอบ</button>
+                                                <?php endif; ?>
+
                                                 <div style="display:flex;flex-direction:column;gap:2px">
                                                     <button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, 'up')">▲</button>
                                                     <button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, 'down')">▼</button>
@@ -689,6 +699,119 @@ var currentQuestionsList = [];
 var activeQuestionIndex = -1;
 var defaultPaymentDays = <?= $defaultPaymentDays ?>;
 var isClipVdoCourse = <?= $isClipVdo ? 'true' : 'false' ?>;
+var batchLearnPath = <?= json_encode($batchLearnPath, JSON_UNESCAPED_SLASHES) ?>;
+var batchExamBasePath = <?= json_encode($batchExamBasePath, JSON_UNESCAPED_SLASHES) ?>;
+
+function resolveFullBaseUrl(pathPart) {
+    var cleanPath = String(pathPart || '');
+    var origin = window.location.origin || '';
+    return /^https?:\/\//i.test(cleanPath)
+        ? cleanPath
+        : (origin + (cleanPath.startsWith('/') ? '' : '/') + cleanPath);
+}
+
+function generateNewUidHex() {
+    if (window.crypto && window.crypto.getRandomValues) {
+        var arr = new Uint8Array(8);
+        window.crypto.getRandomValues(arr);
+        return Array.from(arr, function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+    }
+    return (Date.now().toString(16) + Math.random().toString(16).substring(2, 10)).substring(0, 16);
+}
+
+function buildFullItemUrl(itemType, uid) {
+    var cleanUid = String(uid || '').trim();
+    if (itemType === 'quiz') {
+        var examBase = resolveFullBaseUrl(batchExamBasePath).replace(/\/+$/, '');
+        return cleanUid ? (examBase + '/' + encodeURIComponent(cleanUid)) : examBase;
+    }
+    var learnBase = resolveFullBaseUrl(batchLearnPath);
+    if (!cleanUid) {
+        return learnBase;
+    }
+    var sep = learnBase.indexOf('?') !== -1 ? '&' : '?';
+    return learnBase + sep + 'lesson=' + encodeURIComponent(cleanUid);
+}
+
+function copyLessonFullLink(btn) {
+    var row = btn ? btn.closest('.lesson-row') : null;
+    var uidInp = row ? row.querySelector('.lesson-uid-input') : null;
+    var typeInp = row ? row.querySelector('.lesson-type-input') : null;
+    var uid = (uidInp ? uidInp.value : '') || (btn ? btn.getAttribute('data-uid') : '');
+    var itemType = typeInp ? typeInp.value : 'lesson';
+    if (!uid) {
+        alert('กรุณากดบันทึกข้อมูลรุ่นก่อนเพื่อสร้าง UID');
+        return;
+    }
+    var fullUrl = buildFullItemUrl(itemType, uid);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullUrl).catch(function() {
+            fallbackCopyText(fullUrl);
+        });
+    } else {
+        fallbackCopyText(fullUrl);
+    }
+    var origText = btn.innerText;
+    btn.innerText = 'Copied';
+    setTimeout(function() {
+        btn.innerText = origText;
+    }, 1200);
+}
+
+function duplicateQuizRow(btn) {
+    var sourceRow = btn ? btn.closest('.lesson-row') : null;
+    if (!sourceRow) return;
+    var listContainer = sourceRow.parentNode;
+    if (!listContainer) return;
+
+    var oldTitle = sourceRow.querySelector('.lesson-title-input').value || 'แบบทดสอบ';
+    var oldDesc = sourceRow.querySelector('.lesson-desc-input').value || '';
+    var newTitle = '(สำเนา) ' + oldTitle;
+    var newUid = generateNewUidHex();
+
+    var rowDiv = document.createElement('div');
+    rowDiv.className = 'lesson-row';
+    rowDiv.draggable = true;
+    rowDiv.style.cssText = 'display:flex;gap:8px;margin-top:8px;align-items:center;background:#fff;padding:6px;border:1px solid #e2e8f0;border-radius:6px';
+    rowDiv.setAttribute('ondragstart', 'drag(event)');
+    rowDiv.setAttribute('ondragover', 'allowDrop(event)');
+    rowDiv.setAttribute('ondrop', 'drop(event)');
+
+    rowDiv.innerHTML =
+        '<span style="cursor:grab;color:#94a3b8;font-weight:bold;padding:0 4px" title="ลากเพื่อสลับตำแหน่ง">☰</span>' +
+        '<span class="adm-badge is-draft" style="min-width:84px;text-align:center">แบบทดสอบ</span>' +
+        '<input type="hidden" class="lesson-uid-input" value="' + escapeHtml(newUid) + '">' +
+        '<input type="hidden" class="lesson-type-input" value="quiz">' +
+        '<input class="adm-input lesson-title-input" value="' + escapeHtml(newTitle) + '" readonly style="background:#f8fafc;cursor:pointer" onclick="openConfigModalFromRow(this)" title="คลิกเพื่อแก้ไข">' +
+        '<span class="adm-small lesson-media-badge" style="display:none"></span>' +
+        '<input type="hidden" class="lesson-desc-input" value="' + escapeHtml(oldDesc) + '">' +
+        '<input type="file" class="lesson-file-input" style="display:none">' +
+        '<button type="button" class="adm-btn is-light is-sm lesson-copy-link-btn" data-uid="' + escapeHtml(newUid) + '" onclick="copyLessonFullLink(this)" title="คัดลอกลิงก์เต็ม" style="white-space:nowrap;">Copy link</button>' +
+        '<button type="button" class="adm-btn is-light is-sm" onclick="duplicateQuizRow(this)" title="คัดลอกแบบทดสอบพร้อมสร้าง UID ใหม่" style="white-space:nowrap">Copy แบบทดสอบ</button>' +
+        '<div style="display:flex;flex-direction:column;gap:2px">' +
+        '<button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, \'up\')">▲</button>' +
+        '<button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, \'down\')">▼</button></div>' +
+        '<button type="button" class="adm-btn is-light is-sm" onclick="openConfigModalFromRow(this)">แก้ไข</button>' +
+        '<button type="button" class="adm-btn is-danger-ghost is-sm" onclick="this.closest(\'.lesson-row\').remove()">ลบ</button>';
+
+    if (sourceRow.nextSibling) {
+        listContainer.insertBefore(rowDiv, sourceRow.nextSibling);
+    } else {
+        listContainer.appendChild(rowDiv);
+    }
+    syncLessonFormNames();
+}
+
+function fallbackCopyText(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+}
 
 function normalizeAllowedMediaType(type) {
     if (type === 'video_mp4' && !isClipVdoCourse) {
@@ -716,7 +839,6 @@ function syncLessonFormNames() {
     topicBoxes.forEach(function(tBox, tIdx) {
         var rows = tBox.querySelectorAll('.lessons-list .lesson-row');
         rows.forEach(function(row, lIdx) {
-            // ★ อัปเดตชื่อ Input ของ UID ด้วย ★
             var uidInp   = row.querySelector('.lesson-uid-input');
             var typeInp  = row.querySelector('.lesson-type-input');
             var titleInp = row.querySelector('.lesson-title-input');
@@ -1236,7 +1358,6 @@ function saveLessonModal() {
         rowDiv.setAttribute('ondragover', 'allowDrop(event)');
         rowDiv.setAttribute('ondrop', 'drop(event)');
 
-        // ★ เพิ่ม hidden input สำหรับ UID (ค่าว่าง) ★
         rowDiv.innerHTML =
             '<span style="cursor:grab;color:#94a3b8;font-weight:bold;padding:0 4px" title="ลากเพื่อสลับตำแหน่ง">☰</span>' +
             '<span class="adm-badge ' + bInfo.badgeClass + '" style="min-width:84px;text-align:center">' + escapeHtml(bInfo.badgeText) + '</span>' +
@@ -1246,6 +1367,7 @@ function saveLessonModal() {
             '<span class="adm-small lesson-media-badge" style="color:#475569;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:' + (bInfo.mediaText ? 'inline-block' : 'none') + '" title="' + escapeHtml(bInfo.mediaText) + '">' + escapeHtml(bInfo.mediaText) + '</span>' +
             '<input type="hidden" class="lesson-desc-input" value="' + escapeHtml(descPayload) + '">' +
             '<input type="file" class="lesson-file-input" style="display:none">' +
+            '<button type="button" class="adm-btn is-light is-sm lesson-copy-link-btn" data-uid="" onclick="copyLessonFullLink(this)" title="คัดลอกลิงก์เต็ม" style="white-space:nowrap;display:none;">Copy link</button>' +
             '<div style="display:flex;flex-direction:column;gap:2px">' +
             '<button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, \'up\')">▲</button>' +
             '<button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, \'down\')">▼</button></div>' +
@@ -1298,7 +1420,6 @@ function saveQuizModal() {
         rowDiv.setAttribute('ondragover', 'allowDrop(event)');
         rowDiv.setAttribute('ondrop', 'drop(event)');
 
-        // ★ เพิ่ม hidden input สำหรับ UID (ค่าว่าง) ★
         rowDiv.innerHTML =
             '<span style="cursor:grab;color:#94a3b8;font-weight:bold;padding:0 4px" title="ลากเพื่อสลับตำแหน่ง">☰</span>' +
             '<span class="adm-badge is-draft" style="min-width:84px;text-align:center">แบบทดสอบ</span>' +
@@ -1308,6 +1429,8 @@ function saveQuizModal() {
             '<span class="adm-small lesson-media-badge" style="display:none"></span>' +
             '<input type="hidden" class="lesson-desc-input" value="' + escapeHtml(jsonPayload) + '">' +
             '<input type="file" class="lesson-file-input" style="display:none">' +
+            '<button type="button" class="adm-btn is-light is-sm lesson-copy-link-btn" data-uid="" onclick="copyLessonFullLink(this)" title="คัดลอกลิงก์เต็ม" style="white-space:nowrap;display:none;">Copy link</button>' +
+            '<button type="button" class="adm-btn is-light is-sm" onclick="duplicateQuizRow(this)" title="คัดลอกแบบทดสอบพร้อมสร้าง UID ใหม่" style="white-space:nowrap">Copy แบบทดสอบ</button>' +
             '<div style="display:flex;flex-direction:column;gap:2px">' +
             '<button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, \'up\')">▲</button>' +
             '<button type="button" class="adm-btn is-light is-sm" style="padding:0 4px;font-size:10px;line-height:1" onclick="moveItem(this, \'down\')">▼</button></div>' +

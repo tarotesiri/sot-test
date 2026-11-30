@@ -3,10 +3,10 @@
  * ====================================================================
  * Project Name : SIAM Online Training
  * File Name : CourseController.php
- * Description : Course Controller (Supports video_mp4 [clip_vdo only] & document_pdf in topics_json + Draft Recovery + Permanent UID)
+ * Description : Course Controller (Supports video_mp4 [clip_vdo only] & document_pdf in topics_json + Draft Recovery + Permanent UID + Single Learn URL)
  * ====================================================================
  * Author : TaRote SiRi
- * Version : 5.27.0-safe-draft-uid
+ * Version : 5.27.2-safe-draft-uid
  * ====================================================================
 **/
 declare(strict_types=1);
@@ -122,7 +122,6 @@ final class CourseController extends AdminBaseController
         if (!is_array($entry) || !is_array($entry['data'] ?? null)) {
             return null;
         }
-        // เก็บ draft ไว้ไม่เกิน 30 นาที
         if ((time() - (int)($entry['saved_at'] ?? 0)) > 1800) {
             return null;
         }
@@ -144,6 +143,7 @@ final class CourseController extends AdminBaseController
             $lNames = is_array($post['lesson_title'][$i] ?? null) ? $post['lesson_title'][$i] : [];
             $lTypes = is_array($post['lesson_type'][$i] ?? null) ? $post['lesson_type'][$i] : [];
             $lDescs = is_array($post['lesson_desc'][$i] ?? null) ? $post['lesson_desc'][$i] : [];
+            $lUids  = is_array($post['lesson_uid'][$i] ?? null) ? $post['lesson_uid'][$i] : [];
             $lessons = [];
 
             foreach ($lNames as $j => $rawLName) {
@@ -151,8 +151,12 @@ final class CourseController extends AdminBaseController
                 if ($lName === '') {
                     continue;
                 }
+                $uidVal = trim((string)($lUids[$j] ?? ''));
+                if ($uidVal === '') {
+                    $uidVal = bin2hex(random_bytes(8));
+                }
                 $lessons[] = [
-                    'uid'         => bin2hex(random_bytes(8)), // ★ สร้าง UID สำหรับ Draft
+                    'uid'         => $uidVal,
                     'title'       => $lName,
                     'type'        => (string)($lTypes[$j] ?? 'lesson') ?: 'lesson',
                     'description' => (string)($lDescs[$j] ?? ''),
@@ -237,6 +241,16 @@ final class CourseController extends AdminBaseController
     private function isClipVdoCourse(array $course): bool
     {
         return (string)($course['type'] ?? '') === 'clip_vdo';
+    }
+
+    public function batchLearnUrl(int $courseId, int $batchId, string $itemUid = ''): string
+    {
+        $baseUrl = H::url('learn/batch/' . $courseId . '/' . $batchId);
+        if ($itemUid !== '') {
+            $sep = str_contains($baseUrl, '?') ? '&' : '?';
+            return $baseUrl . $sep . 'item=' . urlencode($itemUid);
+        }
+        return $baseUrl;
     }
 
     public function index(): string
@@ -492,6 +506,9 @@ final class CourseController extends AdminBaseController
             if (!is_array($top)) continue;
             foreach (($top['lessons'] ?? []) as &$les) {
                 if (!is_array($les)) continue;
+                // สร้าง UID ใหม่ให้ทุกรายการ (รวมถึงแบบทดสอบ) เพื่อไม่ให้ซ้ำกับรุ่นเดิม
+                $les['uid'] = bin2hex(random_bytes(8));
+
                 $lType = (string)($les['type'] ?? '');
                 if (in_array($lType, ['video_mp4', 'document_pdf'], true)) {
                     $cfg = $this->decodeLessonConfig($les['description'] ?? '');
@@ -507,7 +524,7 @@ final class CourseController extends AdminBaseController
         $newData['topics_json'] = json_encode($topics, JSON_UNESCAPED_UNICODE);
 
         $this->admBatches()->create($newData);
-        H::flash('success', 'บันทึกสำเร็จ: คัดลอกรุ่นอบรมเรียบร้อยแล้ว');
+        H::flash('success', 'บันทึกสำเร็จ: คัดลอกรุ่นอบรมและสร้าง UID ใหม่เรียบร้อยแล้ว');
         H::redirect('admin/courses/' . $cid . '/edit');
     }
 
@@ -742,7 +759,7 @@ final class CourseController extends AdminBaseController
             $lNames = $_POST['lesson_title'][$i] ?? [];
             $lTypes = $_POST['lesson_type'][$i] ?? [];
             $lDescs = $_POST['lesson_desc'][$i] ?? [];
-            $lUids  = $_POST['lesson_uid'][$i] ?? []; // ดึง UID ที่ส่งมาจากฟอร์ม (ถ้ามี)
+            $lUids  = $_POST['lesson_uid'][$i] ?? [];
             $lessons = [];
 
             for ($j = 0; $j < count($lNames); $j++) {
@@ -754,32 +771,26 @@ final class CourseController extends AdminBaseController
                 $rawDesc = (string)($lDescs[$j] ?? '');
                 $uploadFile = $this->extractLessonUploadedFile((int)$i, (int)$j);
 
-                // ★★★ ระบบจัดการ UID ถาวร ★★★
+                // คง UID ถาวรของบทเรียนและแบบทดสอบ (ไม่เจนใหม่ตอนบันทึกซ้ำ)
                 $submittedUid = trim((string)($lUids[$j] ?? ''));
                 $existingUid = '';
                 
-                // 1. ถ้าฟอร์มส่ง UID มา ให้ใช้ค่านั้นเลย
                 if ($submittedUid !== '') {
                     $existingUid = $submittedUid;
-                } else {
-                    // 2. ถ้าฟอร์มไม่ส่งมา ให้ค้นหา UID เดิมจาก Database (เทียบ Title และ Type)
-                    if ($old && !empty($old['topics_json'])) {
-                        $oldTopics = H::decodeJsonSafe($old['topics_json']);
-                        foreach ($oldTopics as $oTop) {
-                            foreach ($oTop['lessons'] ?? [] as $oLes) {
-                                if (($oLes['title'] ?? '') === $lName && ($oLes['type'] ?? '') === $lType) {
-                                    $existingUid = $oLes['uid'] ?? '';
-                                    break 2;
-                                }
+                } elseif ($old && !empty($old['topics_json'])) {
+                    $oldTopics = H::decodeJsonSafe($old['topics_json']);
+                    foreach ($oldTopics as $oTop) {
+                        foreach ($oTop['lessons'] ?? [] as $oLes) {
+                            if (($oLes['title'] ?? '') === $lName && ($oLes['type'] ?? '') === $lType) {
+                                $existingUid = (string)($oLes['uid'] ?? '');
+                                break 2;
                             }
                         }
                     }
                 }
-                // 3. ถ้าหาไม่เจอจริงๆ ให้สร้างใหม่
                 if ($existingUid === '') {
                     $existingUid = bin2hex(random_bytes(8));
                 }
-                // ★★★★★★★★★★★★★★★★★★★★★★★
 
                 if ($lType === 'video_mp4' && !$isClipVdo) {
                     $errors[] = 'บทเรียนคลิปวิดีโอ (.mp4) ใช้ได้เฉพาะหลักสูตรประเภท clip_vdo เท่านั้น';
@@ -843,14 +854,14 @@ final class CourseController extends AdminBaseController
                         ];
 
                     $lessons[] = [
-                        'uid'         => $existingUid, // ★ ใส่ UID ถาวร
+                        'uid'         => $existingUid,
                         'title'       => $lName,
                         'type'        => $lType,
                         'description' => json_encode($normalizedCfg, JSON_UNESCAPED_UNICODE),
                     ];
                 } else {
                     $lessons[] = [
-                        'uid'         => $existingUid, // ★ ใส่ UID ถาวร
+                        'uid'         => $existingUid,
                         'title'       => $lName,
                         'type'        => $lType !== '' ? $lType : 'lesson',
                         'description' => $rawDesc,
