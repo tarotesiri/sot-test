@@ -22,4 +22,5 @@ return [
     'Admin',    // M3 : ระบบหลังบ้าน
     'Cart',		// M4 : ระบบตะกร้า
     'Payment',	// M7 : ระบบการแจ้งชำระเงิน
+    'LearningCenter',	// M8 : ระบบ LMS
 ];
