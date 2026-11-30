@@ -1,0 +1,121 @@
+[2026-11-10 11:09:55] Error: Using $this when not in object context in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:27
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(178): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-10 11:19:49] PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'b.price_standard' in 'field list' in D:\wamp64\www\SOT\core\Database.php:102
+#0 D:\wamp64\www\SOT\core\Database.php(102): PDO->prepare('SELECT COUNT(*)...')
+#1 D:\wamp64\www\SOT\core\Database.php(134): App\Core\Database->query('SELECT COUNT(*)...', Array)
+#2 D:\wamp64\www\SOT\core\Database.php(198): App\Core\Database->value('SELECT COUNT(*)...', Array)
+#3 D:\wamp64\www\SOT\modules\Catalog\Models\CourseModel.php(75): App\Core\Database->paginate('SELECT b.id AS ...', Array, 1, 6)
+#4 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(38): Modules\Catalog\Models\CourseModel->paginateBatches(Array, 1, 6)
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-10 11:24:27] PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'b.price_standard' in 'field list' in D:\wamp64\www\SOT\core\Database.php:102
+#0 D:\wamp64\www\SOT\core\Database.php(102): PDO->prepare('SELECT COUNT(*)...')
+#1 D:\wamp64\www\SOT\core\Database.php(134): App\Core\Database->query('SELECT COUNT(*)...', Array)
+#2 D:\wamp64\www\SOT\core\Database.php(198): App\Core\Database->value('SELECT COUNT(*)...', Array)
+#3 D:\wamp64\www\SOT\modules\Catalog\Models\CourseModel.php(75): App\Core\Database->paginate('SELECT b.id AS ...', Array, 1, 6)
+#4 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(38): Modules\Catalog\Models\CourseModel->paginateBatches(Array, 1, 6)
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-10 11:37:04] Error: Call to undefined method App\Core\View::db() in D:\wamp64\www\SOT\modules\Catalog\Views\show.php:14
+#0 D:\wamp64\www\SOT\core\View.php(172): include()
+#1 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->renderFile('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\core\Controller.php(25): App\Core\View->render('Catalog::show', Array, 'layout')
+#3 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(71): App\Core\Controller->view('Catalog::show', Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->show('member-free-tax')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-10 13:52:27] ParseError: syntax error, unexpected token ";" in D:\wamp64\www\SOT\modules\Catalog\Views\index.php:90
+#0 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->renderFile('D:\\wamp64\\www\\S...', Array)
+#1 D:\wamp64\www\SOT\core\Controller.php(25): App\Core\View->render('Catalog::index', Array, 'layout')
+#2 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(42): App\Core\Controller->view('Catalog::index', Array)
+#3 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#4 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#5 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#6 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#7 {main}
+[2026-11-10 16:14:08] Error: Call to undefined function checkTier() in D:\wamp64\www\SOT\modules\Catalog\Views\show.php:392
+#0 D:\wamp64\www\SOT\core\View.php(172): include()
+#1 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->renderFile('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\core\Controller.php(25): App\Core\View->render('Catalog::show', Array, 'layout')
+#3 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(77): App\Core\Controller->view('Catalog::show', Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->show('member-free-tax')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-10 21:44:03] PDOException: SQLSTATE[3D000]: Invalid catalog name: 1046 No database selected in C:\xampp\htdocs\SOT\core\Database.php:102
+#0 C:\xampp\htdocs\SOT\core\Database.php(102): PDO->prepare('SELECT setting_...')
+#1 C:\xampp\htdocs\SOT\core\Database.php(128): App\Core\Database->query('SELECT setting_...', Array)
+#2 C:\xampp\htdocs\SOT\core\Settings.php(37): App\Core\Database->fetchAll('SELECT setting_...')
+#3 C:\xampp\htdocs\SOT\core\Settings.php(47): App\Core\Settings->all()
+#4 C:\xampp\htdocs\SOT\core\helpers.php(61): App\Core\Settings->get('site_name', 'SIAM Training')
+#5 C:\xampp\htdocs\SOT\themes\default\layout.php(16): setting('site_name', 'SIAM Training')
+#6 C:\xampp\htdocs\SOT\core\View.php(172): include('C:\\xampp\\htdocs...')
+#7 C:\xampp\htdocs\SOT\core\View.php(76): App\Core\View->renderFile('C:\\xampp\\htdocs...', Array)
+#8 C:\xampp\htdocs\SOT\core\App.php(156): App\Core\View->render('errors/404', Array)
+#9 C:\xampp\htdocs\SOT\core\App.php(136): App\Core\App->renderError(404, '')
+#10 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#11 {main}
+[2026-11-10 22:12:17] Error: Call to undefined method Modules\Cart\Controllers\CartController::render() in C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php:34
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-10 22:21:59] Error: Call to undefined method Modules\Cart\Controllers\CartController::render() in C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php:34
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-10 22:29:03] Error: Call to undefined method Modules\Cart\Controllers\CartController::render() in C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php:34
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-10 22:31:41] ErrorException: Undefined property: Modules\Cart\Controllers\CartController::$view in C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php:34
+#0 C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php(34): App\Core\ErrorHandler::handleError(2, 'Undefined prope...', 'C:\\xampp\\htdocs...', 34)
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-10 22:49:33] ErrorException: Undefined property: Modules\Cart\Controllers\CartController::$request in C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php:43
+#0 C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php(43): App\Core\ErrorHandler::handleError(2, 'Undefined prope...', 'C:\\xampp\\htdocs...', 43)
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->add()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-10 22:52:53] Error: Call to undefined method App\Core\Request::post() in C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php:46
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->add()
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-10 23:55:48] ParseError: syntax error, unexpected token "endif", expecting end of file in C:\xampp\htdocs\SOT\modules\Cart\Views\index.php:178
+#0 C:\xampp\htdocs\SOT\core\View.php(72): App\Core\View->renderFile('C:\\xampp\\htdocs...', Array)
+#1 C:\xampp\htdocs\SOT\core\helpers.php(71): App\Core\View->render('Cart::index', Array, 'layout')
+#2 C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php(34): view('Cart::index', Array)
+#3 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#4 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#5 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#6 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#7 {main}

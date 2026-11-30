@@ -1,0 +1,36 @@
+[2026-11-30 10:07:09] PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'name' in 'field list' in D:\wamp64\www\SOT\core\Database.php:102
+#0 D:\wamp64\www\SOT\core\Database.php(102): PDO->prepare('SELECT id, name...')
+#1 D:\wamp64\www\SOT\core\Database.php(122): App\Core\Database->query('SELECT id, name...', Array)
+#2 D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\PlayerController.php(66): App\Core\Database->fetch('SELECT id, name...', Array)
+#3 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\PlayerController->show(4)
+#4 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#5 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#6 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#7 {main}
+[2026-11-30 15:52:59] RuntimeException: ไม่พบไฟล์ View: LearningCenter::learner/expired in D:\wamp64\www\SOT\core\View.php:141
+#0 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->resolve('LearningCenter:...')
+#1 D:\wamp64\www\SOT\core\Controller.php(25): App\Core\View->render('LearningCenter:...', Array, 'layout')
+#2 D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\PlayerController.php(39): App\Core\Controller->view('LearningCenter:...', Array)
+#3 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\PlayerController->show(9)
+#4 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#5 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#6 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#7 {main}
+[2026-11-30 15:53:17] RuntimeException: ไม่พบไฟล์ View: LearningCenter::learner/expired in D:\wamp64\www\SOT\core\View.php:141
+#0 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->resolve('LearningCenter:...')
+#1 D:\wamp64\www\SOT\core\Controller.php(25): App\Core\View->render('LearningCenter:...', Array, 'layout')
+#2 D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\PlayerController.php(39): App\Core\Controller->view('LearningCenter:...', Array)
+#3 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\PlayerController->show(9)
+#4 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#5 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#6 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#7 {main}
+[2026-11-30 15:54:17] RuntimeException: ไม่พบไฟล์ View: LearningCenter::learner/expired in D:\wamp64\www\SOT\core\View.php:141
+#0 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->resolve('LearningCenter:...')
+#1 D:\wamp64\www\SOT\core\Controller.php(25): App\Core\View->render('LearningCenter:...', Array, 'layout')
+#2 D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\PlayerController.php(39): App\Core\Controller->view('LearningCenter:...', Array)
+#3 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\PlayerController->show(9)
+#4 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#5 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#6 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#7 {main}

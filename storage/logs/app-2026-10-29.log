@@ -1,0 +1,505 @@
+[2026-10-29 00:06:45] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 15 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(15): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:06:46] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 15 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(15): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:06:47] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 15 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(15): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:06:47] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 15 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(15): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:06:47] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 15 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(15): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:06:47] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 15 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(15): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:06:48] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 15 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(15): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:09:02] ErrorException: Undefined property: Modules\Catalog\Controllers\CatalogController::$db in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:13
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): App\Core\ErrorHandler::handleError(2, 'Undefined prope...', 'C:\\xampp\\htdocs...', 13)
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:10:57] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:16:50] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:16:51] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:16:52] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:37] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:38] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:38] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:38] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:38] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:39] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:39] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:39] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:39] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:39] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:40] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:40] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:40] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:40] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:40] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:17:40] TypeError: Modules\Catalog\Controllers\CatalogController::__construct(): Argument #1 ($db) must be of type App\Core\Database, App\Core\App given, called in C:\xampp\htdocs\SOT\core\Router.php on line 171 in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:14
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:37] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:38] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:38] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:38] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:38] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:39] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:39] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:39] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:39] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:39] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:40] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:40] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:18:40] Error: Call to undefined method App\Core\Database::getInstance() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:16
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:19:51] Error: Call to undefined method App\Core\App::getDatabase() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:18
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:19:52] Error: Call to undefined method App\Core\App::getDatabase() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:18
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:19:52] Error: Call to undefined method App\Core\App::getDatabase() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:18
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:19:52] Error: Call to undefined method App\Core\App::getDatabase() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:18
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:19:52] Error: Call to undefined method App\Core\App::getDatabase() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:18
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:19:53] Error: Call to undefined method App\Core\App::getDatabase() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:18
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-29 00:23:18] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:24:08] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Models\CourseModel.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Models\CourseModel.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): Modules\Catalog\Models\CourseModel->__construct()
+#2 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#3 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#4 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#5 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#6 {main}
+[2026-10-29 00:24:08] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Models\CourseModel.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Models\CourseModel.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): Modules\Catalog\Models\CourseModel->__construct()
+#2 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#3 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#4 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#5 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#6 {main}
+[2026-10-29 00:24:09] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Models\CourseModel.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Models\CourseModel.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): Modules\Catalog\Models\CourseModel->__construct()
+#2 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#3 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#4 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#5 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#6 {main}
+[2026-10-29 00:24:09] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Models\CourseModel.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Models\CourseModel.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): Modules\Catalog\Models\CourseModel->__construct()
+#2 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#3 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#4 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#5 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#6 {main}
+[2026-10-29 00:25:19] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:25:36] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:25:37] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:25:37] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:28:34] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:28:35] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:28:35] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:29:27] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 13 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(13): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 00:33:20] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 15 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Model.php:30
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(15): App\Core\Model->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 09:25:02] PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'start_date' in 'order clause' in D:\wamp64\www\SOT\core\Database.php:102
+#0 D:\wamp64\www\SOT\core\Database.php(102): PDO->prepare('SELECT COUNT(*)...')
+#1 D:\wamp64\www\SOT\core\Database.php(134): App\Core\Database->query('SELECT COUNT(*)...', Array)
+#2 D:\wamp64\www\SOT\core\Database.php(198): App\Core\Database->value('SELECT COUNT(*)...', Array)
+#3 D:\wamp64\www\SOT\modules\Catalog\Models\CourseModel.php(60): App\Core\Database->paginate('SELECT c.*, cat...', Array, 1, 9)
+#4 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(35): Modules\Catalog\Models\CourseModel->paginateCourses(Array, 1, 9)
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#9 {main}
+[2026-10-29 09:45:59] ErrorException: Array to string conversion in D:\wamp64\www\SOT\modules\Catalog\Views\index.php:4
+#0 D:\wamp64\www\SOT\modules\Catalog\Views\index.php(4): App\Core\ErrorHandler::handleError(2, 'Array to string...', 'D:\\wamp64\\www\\S...', 4)
+#1 D:\wamp64\www\SOT\core\View.php(172): include('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->renderFile('D:\\wamp64\\www\\S...', Array)
+#3 D:\wamp64\www\SOT\core\Controller.php(25): App\Core\View->render('Catalog::index', Array, 'layout')
+#4 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(38): App\Core\Controller->view('Catalog::index', Array)
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#9 {main}
+[2026-10-29 09:50:52] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php on line 13 and exactly 1 expected in D:\wamp64\www\SOT\core\Model.php:30
+#0 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(13): App\Core\Model->__construct()
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 10:06:15] ErrorException: Undefined variable $url6 in D:\wamp64\www\SOT\modules\Catalog\Views\index.php:62
+#0 D:\wamp64\www\SOT\modules\Catalog\Views\index.php(62): App\Core\ErrorHandler::handleError(2, 'Undefined varia...', 'D:\\wamp64\\www\\S...', 62)
+#1 D:\wamp64\www\SOT\core\View.php(172): include('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->renderFile('D:\\wamp64\\www\\S...', Array)
+#3 D:\wamp64\www\SOT\core\Controller.php(25): App\Core\View->render('Catalog::index', Array, 'layout')
+#4 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(40): App\Core\Controller->view('Catalog::index', Array)
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#9 {main}
+[2026-10-29 10:06:58] ErrorException: Undefined variable $url6 in D:\wamp64\www\SOT\modules\Catalog\Views\index.php:62
+#0 D:\wamp64\www\SOT\modules\Catalog\Views\index.php(62): App\Core\ErrorHandler::handleError(2, 'Undefined varia...', 'D:\\wamp64\\www\\S...', 62)
+#1 D:\wamp64\www\SOT\core\View.php(172): include('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->renderFile('D:\\wamp64\\www\\S...', Array)
+#3 D:\wamp64\www\SOT\core\Controller.php(25): App\Core\View->render('Catalog::index', Array, 'layout')
+#4 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(40): App\Core\Controller->view('Catalog::index', Array)
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#9 {main}
+[2026-10-29 10:18:33] ErrorException: Undefined variable $page in D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php:39
+#0 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(39): App\Core\ErrorHandler::handleError(2, 'Undefined varia...', 'D:\\wamp64\\www\\S...', 39)
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 10:28:57] ErrorException: Undefined variable $perPage in D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php:40
+#0 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(40): App\Core\ErrorHandler::handleError(2, 'Undefined varia...', 'D:\\wamp64\\www\\S...', 40)
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#5 {main}
+[2026-10-29 23:04:34] RuntimeException: ไม่พบ Module: Auth (ต้องมีไฟล์ modules/Auth/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(31): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-10-29 23:18:17] RuntimeException: ไม่พบ Module: Auth (ต้องมีไฟล์ modules/Auth/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(31): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-10-29 23:18:18] RuntimeException: ไม่พบ Module: Auth (ต้องมีไฟล์ modules/Auth/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(31): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-10-29 23:18:19] RuntimeException: ไม่พบ Module: Auth (ต้องมีไฟล์ modules/Auth/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(31): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-10-29 23:18:20] RuntimeException: ไม่พบ Module: Auth (ต้องมีไฟล์ modules/Auth/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(31): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-10-29 23:18:48] RuntimeException: ไม่พบ Module: Auth (ต้องมีไฟล์ modules/Auth/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(31): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-10-29 23:19:57] RuntimeException: Modules\Auth\Module ต้อง implement App\Core\ModuleInterface in C:\xampp\htdocs\SOT\core\App.php:97
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(31): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-10-29 23:20:45] ErrorException: Declaration of Modules\Auth\Module::register(): void must be compatible with App\Core\ModuleInterface::register(App\Core\App $app): void in C:\xampp\htdocs\SOT\modules\Auth\Module.php:15
+#0 [internal function]: App\Core\ErrorHandler::handleShutdown()
+#1 {main}
+[2026-10-29 23:41:33] ParseError: syntax error, unexpected token "<", expecting end of file in C:\xampp\htdocs\SOT\themes\default\layout.php:15
+#0 C:\xampp\htdocs\SOT\core\View.php(76): App\Core\View->renderFile('C:\\xampp\\htdocs...', Array)
+#1 C:\xampp\htdocs\SOT\core\Controller.php(25): App\Core\View->render('Home::index', Array, 'layout')
+#2 C:\xampp\htdocs\SOT\modules\Home\Controllers\HomeController.php(25): App\Core\Controller->view('Home::index', Array)
+#3 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Home\Controllers\HomeController->index()
+#4 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#5 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#6 C:\xampp\htdocs\SOT\public\index.php(32): App\Core\App->run()
+#7 {main}

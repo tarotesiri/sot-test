@@ -1,0 +1,278 @@
+[2026-11-05 10:23:06] PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'price_1' in 'field list' in D:\wamp64\www\SOT\core\Database.php:102
+#0 D:\wamp64\www\SOT\core\Database.php(102): PDO->prepare('UPDATE `sot_cou...')
+#1 D:\wamp64\www\SOT\core\Database.php(175): App\Core\Database->query('UPDATE `sot_cou...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Models\BatchAdminModel.php(43): App\Core\Database->update('course_batches', Array, '`id` = ?', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(182): Modules\Admin\Models\BatchAdminModel->update(1, Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->updateBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 14:11:31] PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'price_1' in 'field list' in D:\wamp64\www\SOT\core\Database.php:102
+#0 D:\wamp64\www\SOT\core\Database.php(102): PDO->prepare('UPDATE `sot_cou...')
+#1 D:\wamp64\www\SOT\core\Database.php(175): App\Core\Database->query('UPDATE `sot_cou...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Models\BatchAdminModel.php(43): App\Core\Database->update('course_batches', Array, '`id` = ?', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(182): Modules\Admin\Models\BatchAdminModel->update(1, Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->updateBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 14:28:45] PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'price_1' in 'field list' in D:\wamp64\www\SOT\core\Database.php:102
+#0 D:\wamp64\www\SOT\core\Database.php(102): PDO->prepare('UPDATE `sot_cou...')
+#1 D:\wamp64\www\SOT\core\Database.php(175): App\Core\Database->query('UPDATE `sot_cou...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Models\BatchAdminModel.php(43): App\Core\Database->update('course_batches', Array, '`id` = ?', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(182): Modules\Admin\Models\BatchAdminModel->update(1, Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->updateBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 14:31:02] PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'price_1' in 'field list' in D:\wamp64\www\SOT\core\Database.php:102
+#0 D:\wamp64\www\SOT\core\Database.php(102): PDO->prepare('UPDATE `sot_cou...')
+#1 D:\wamp64\www\SOT\core\Database.php(175): App\Core\Database->query('UPDATE `sot_cou...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Models\BatchAdminModel.php(43): App\Core\Database->update('course_batches', Array, '`id` = ?', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(182): Modules\Admin\Models\BatchAdminModel->update(1, Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->updateBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:26:18] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:335
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(174): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:27:34] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:335
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(148): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x80\xE0\xB8\x9E\xE0\xB8\xB4\xE0\xB9\x88\xE0\xB8\xA1...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->createBatch('9')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:27:37] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:335
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(174): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:30:03] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:335
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:30:20] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:335
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:34:47] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:335
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:38:17] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:335
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:42:20] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:335
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(147): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x80\xE0\xB8\x9E\xE0\xB8\xB4\xE0\xB9\x88\xE0\xB8\xA1...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->createBatch('9')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:45:44] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:335
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(147): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x80\xE0\xB8\x9E\xE0\xB8\xB4\xE0\xB9\x88\xE0\xB8\xA1...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->createBatch('9')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:45:46] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:335
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(147): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x80\xE0\xB8\x9E\xE0\xB8\xB4\xE0\xB9\x88\xE0\xB8\xA1...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->createBatch('9')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:49:45] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:335
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:53:44] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:335
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 15:54:55] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:336
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 16:00:41] Error: Call to undefined function decodeJsonSafe() in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:336
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 16:04:33] ErrorException: foreach() argument must be of type array|object, string given in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:338
+#0 D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php(338): App\Core\ErrorHandler::handleError(2, 'foreach() argum...', 'D:\\wamp64\\www\\S...', 338)
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#4 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-05 16:04:53] ErrorException: foreach() argument must be of type array|object, string given in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:339
+#0 D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php(339): App\Core\ErrorHandler::handleError(2, 'foreach() argum...', 'D:\\wamp64\\www\\S...', 339)
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#4 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-05 16:04:54] ErrorException: foreach() argument must be of type array|object, string given in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:339
+#0 D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php(339): App\Core\ErrorHandler::handleError(2, 'foreach() argum...', 'D:\\wamp64\\www\\S...', 339)
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#4 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-05 16:04:55] ErrorException: foreach() argument must be of type array|object, string given in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:339
+#0 D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php(339): App\Core\ErrorHandler::handleError(2, 'foreach() argum...', 'D:\\wamp64\\www\\S...', 339)
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#4 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-05 16:04:55] ErrorException: foreach() argument must be of type array|object, string given in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:339
+#0 D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php(339): App\Core\ErrorHandler::handleError(2, 'foreach() argum...', 'D:\\wamp64\\www\\S...', 339)
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#4 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-05 16:04:55] ErrorException: foreach() argument must be of type array|object, string given in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:339
+#0 D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php(339): App\Core\ErrorHandler::handleError(2, 'foreach() argum...', 'D:\\wamp64\\www\\S...', 339)
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#4 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-05 16:04:55] ErrorException: foreach() argument must be of type array|object, string given in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:339
+#0 D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php(339): App\Core\ErrorHandler::handleError(2, 'foreach() argum...', 'D:\\wamp64\\www\\S...', 339)
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#4 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-05 16:05:07] Error: Undefined constant "ecit" in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:339
+#0 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require()
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-05 16:05:47] ErrorException: Array to string conversion in D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php:338
+#0 D:\wamp64\www\SOT\modules\Admin\Views\courses\batch_form.php(338): App\Core\ErrorHandler::handleError(2, 'Array to string...', 'D:\\wamp64\\www\\S...', 338)
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(32): require('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():30}('D:\\wamp64\\www\\S...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(27): Modules\Admin\Support\AdminView::render('courses/batch_f...', Array)
+#4 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(173): Modules\Admin\Controllers\AdminBaseController->admPage('courses/batch_f...', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->editBatch('9', '1')
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}

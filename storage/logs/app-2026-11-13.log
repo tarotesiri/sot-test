@@ -1,0 +1,27 @@
+[2026-11-13 13:42:15] ParseError: syntax error, unexpected token "\" in D:\wamp64\www\SOT\themes\default\partials\header.php:103
+#0 D:\wamp64\www\SOT\core\View.php(84): App\Core\View->renderFile('D:\\wamp64\\www\\S...', Array)
+#1 D:\wamp64\www\SOT\themes\default\layout.php(40): App\Core\View->partial('header')
+#2 D:\wamp64\www\SOT\core\View.php(172): include('D:\\wamp64\\www\\S...')
+#3 D:\wamp64\www\SOT\core\View.php(76): App\Core\View->renderFile('D:\\wamp64\\www\\S...', Array)
+#4 D:\wamp64\www\SOT\core\Controller.php(25): App\Core\View->render('Catalog::index', Array, 'layout')
+#5 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(42): App\Core\Controller->view('Catalog::index', Array)
+#6 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#7 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#8 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#9 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#10 {main}
+[2026-11-13 13:42:15] ParseError: syntax error, unexpected token "\" in D:\wamp64\www\SOT\themes\default\partials\header.php:103
+#0 D:\wamp64\www\SOT\core\View.php(84): App\Core\View->renderFile('D:\\wamp64\\www\\S...', Array)
+#1 D:\wamp64\www\SOT\themes\default\layout.php(40): App\Core\View->partial('header')
+#2 D:\wamp64\www\SOT\core\View.php(172): include('D:\\wamp64\\www\\S...')
+#3 D:\wamp64\www\SOT\core\View.php(76): App\Core\View->renderFile('D:\\wamp64\\www\\S...', Array)
+#4 D:\wamp64\www\SOT\core\Controller.php(25): App\Core\View->render('Catalog::index', Array, 'layout')
+#5 D:\wamp64\www\SOT\modules\Catalog\Controllers\CatalogController.php(42): App\Core\Controller->view('Catalog::index', Array)
+#6 D:\wamp64\www\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#7 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#8 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#9 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#10 {main}
+[2026-11-13 14:47:06] ErrorException: strict_types declaration must be the very first statement in the script in D:\wamp64\www\SOT\modules\Auth\Views\_register_form.php:96
+#0 [internal function]: App\Core\ErrorHandler::handleShutdown()
+#1 {main}

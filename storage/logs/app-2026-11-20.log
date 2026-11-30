@@ -1,0 +1,86 @@
+[2026-11-20 10:35:20] InvalidArgumentException: ไม่สามารถดึง PDO instance จากฐานข้อมูลได้ in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:389
+#0 D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php(46): Modules\Payment\Controllers\PaymentSubmissionController->resolvePdo(Object(App\Core\App))
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Payment\Controllers\PaymentSubmissionController->__construct(Object(App\Core\App))
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-20 10:42:26] InvalidArgumentException: ไม่สามารถดึง PDO instance จากฐานข้อมูลได้ in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:389
+#0 D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php(46): Modules\Payment\Controllers\PaymentSubmissionController->resolvePdo(Object(App\Core\App))
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Payment\Controllers\PaymentSubmissionController->__construct(Object(App\Core\App))
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-20 10:52:38] InvalidArgumentException: ไม่สามารถดึง PDO instance จากฐานข้อมูลได้ in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:389
+#0 D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php(46): Modules\Payment\Controllers\PaymentSubmissionController->resolvePdo(Object(App\Core\App))
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Payment\Controllers\PaymentSubmissionController->__construct(Object(App\Core\App))
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-20 10:56:11] InvalidArgumentException: ไม่สามารถดึง PDO instance จากฐานข้อมูลได้ in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:389
+#0 D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php(46): Modules\Payment\Controllers\PaymentSubmissionController->resolvePdo(Object(App\Core\App))
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Payment\Controllers\PaymentSubmissionController->__construct(Object(App\Core\App))
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-20 11:02:56] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:415
+[2026-11-20 11:02:56] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:415
+[2026-11-20 11:02:56] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:415
+[2026-11-20 11:02:56] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:415
+[2026-11-20 11:02:56] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:415
+[2026-11-20 11:02:56] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:415
+[2026-11-20 11:02:56] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:415
+[2026-11-20 11:02:56] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:415
+[2026-11-20 11:02:56] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:415
+[2026-11-20 11:02:56] InvalidArgumentException: ไม่สามารถดึง PDO instance จากฐานข้อมูลได้ in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:429
+#0 D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php(46): Modules\Payment\Controllers\PaymentSubmissionController->resolvePdo(Object(App\Core\App))
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Payment\Controllers\PaymentSubmissionController->__construct(Object(App\Core\App))
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-20 11:05:37] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:05:37] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:05:37] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:05:37] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:05:37] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:05:37] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:05:37] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:05:37] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:05:37] [DEPRECATED] Method ReflectionProperty::setAccessible() is deprecated since 8.5, as it has no effect since PHP 8.1 in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:05:37] InvalidArgumentException: ไม่สามารถดึง PDO instance จากฐานข้อมูลได้ in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:493
+#0 D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php(46): Modules\Payment\Controllers\PaymentSubmissionController->resolvePdo(Object(App\Core\App))
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Payment\Controllers\PaymentSubmissionController->__construct(Object(App\Core\App))
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-20 11:10:07] [DEPRECATED] Method SplObjectStorage::contains() is deprecated since 8.5, use method SplObjectStorage::offsetExists() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:10:07] [DEPRECATED] Method SplObjectStorage::attach() is deprecated since 8.5, use method SplObjectStorage::offsetSet() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:482
+[2026-11-20 11:10:07] [DEPRECATED] Method SplObjectStorage::contains() is deprecated since 8.5, use method SplObjectStorage::offsetExists() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:10:07] [DEPRECATED] Method SplObjectStorage::attach() is deprecated since 8.5, use method SplObjectStorage::offsetSet() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:482
+[2026-11-20 11:12:03] [DEPRECATED] Method SplObjectStorage::contains() is deprecated since 8.5, use method SplObjectStorage::offsetExists() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:12:03] [DEPRECATED] Method SplObjectStorage::attach() is deprecated since 8.5, use method SplObjectStorage::offsetSet() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:482
+[2026-11-20 11:12:03] [DEPRECATED] Method SplObjectStorage::contains() is deprecated since 8.5, use method SplObjectStorage::offsetExists() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:479
+[2026-11-20 11:12:03] [DEPRECATED] Method SplObjectStorage::attach() is deprecated since 8.5, use method SplObjectStorage::offsetSet() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:482
+[2026-11-20 11:49:43] [DEPRECATED] Method SplObjectStorage::contains() is deprecated since 8.5, use method SplObjectStorage::offsetExists() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:507
+[2026-11-20 11:49:43] [DEPRECATED] Method SplObjectStorage::attach() is deprecated since 8.5, use method SplObjectStorage::offsetSet() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:510
+[2026-11-20 11:49:43] [DEPRECATED] Method SplObjectStorage::contains() is deprecated since 8.5, use method SplObjectStorage::offsetExists() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:507
+[2026-11-20 11:49:43] [DEPRECATED] Method SplObjectStorage::attach() is deprecated since 8.5, use method SplObjectStorage::offsetSet() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:510
+[2026-11-20 14:32:47] [DEPRECATED] Function finfo_close() is deprecated since 8.5, as finfo objects are freed automatically in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:394
+[2026-11-20 14:38:40] [DEPRECATED] Function finfo_close() is deprecated since 8.5, as finfo objects are freed automatically in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:394
+[2026-11-20 14:40:06] [DEPRECATED] Function finfo_close() is deprecated since 8.5, as finfo objects are freed automatically in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:394
+[2026-11-20 15:00:53] [DEPRECATED] Function finfo_close() is deprecated since 8.5, as finfo objects are freed automatically in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:394
+[2026-11-20 15:02:57] [DEPRECATED] Function finfo_close() is deprecated since 8.5, as finfo objects are freed automatically in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:394
+[2026-11-20 15:14:08] [DEPRECATED] Function finfo_close() is deprecated since 8.5, as finfo objects are freed automatically in D:\wamp64\www\SOT\modules\Payment\Controllers\PaymentSubmissionController.php:424
+[2026-11-20 16:19:14] [DEPRECATED] Method SplObjectStorage::contains() is deprecated since 8.5, use method SplObjectStorage::offsetExists() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\AdminPaymentController.php:285
+[2026-11-20 16:19:14] [DEPRECATED] Method SplObjectStorage::attach() is deprecated since 8.5, use method SplObjectStorage::offsetSet() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\AdminPaymentController.php:288
+[2026-11-20 16:19:14] [DEPRECATED] Method SplObjectStorage::contains() is deprecated since 8.5, use method SplObjectStorage::offsetExists() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\AdminPaymentController.php:285
+[2026-11-20 16:19:14] [DEPRECATED] Method SplObjectStorage::attach() is deprecated since 8.5, use method SplObjectStorage::offsetSet() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\AdminPaymentController.php:288
+[2026-11-20 16:38:49] [DEPRECATED] Method SplObjectStorage::contains() is deprecated since 8.5, use method SplObjectStorage::offsetExists() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\AdminPaymentController.php:285
+[2026-11-20 16:38:49] [DEPRECATED] Method SplObjectStorage::attach() is deprecated since 8.5, use method SplObjectStorage::offsetSet() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\AdminPaymentController.php:288
+[2026-11-20 16:38:49] [DEPRECATED] Method SplObjectStorage::contains() is deprecated since 8.5, use method SplObjectStorage::offsetExists() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\AdminPaymentController.php:285
+[2026-11-20 16:38:49] [DEPRECATED] Method SplObjectStorage::attach() is deprecated since 8.5, use method SplObjectStorage::offsetSet() instead in D:\wamp64\www\SOT\modules\Payment\Controllers\AdminPaymentController.php:288

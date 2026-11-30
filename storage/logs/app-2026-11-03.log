@@ -1,0 +1,61 @@
+[2026-11-03 10:09:44] Error: Call to undefined function m3_problem_tree() in D:\wamp64\www\SOT\update_module_3.php:3335
+#0 {main}
+[2026-11-03 10:11:16] Error: Call to undefined function m3_problem_tree() in D:\wamp64\www\SOT\update_module_3.php:3335
+#0 {main}
+[2026-11-03 10:22:52] Error: Call to undefined function m3_problem_tree() in D:\wamp64\www\SOT\update_module_3.php:3335
+#0 {main}
+[2026-11-03 10:26:36] Error: Call to undefined function m3_problem_tree() in D:\wamp64\www\SOT\public\index.php:3355
+#0 {main}
+[2026-11-03 10:26:46] Error: Call to undefined function m3_problem_tree() in D:\wamp64\www\SOT\public\index.php:3355
+#0 {main}
+[2026-11-03 13:53:20] ErrorException: Undefined array key "price_1" in D:\wamp64\www\SOT\modules\Admin\Views\courses\form.php:52
+#0 D:\wamp64\www\SOT\modules\Admin\Views\courses\form.php(52): App\Core\ErrorHandler::handleError(2, 'Undefined array...', 'D:\\wamp64\\www\\S...', 52)
+#1 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(33): require('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\modules\Admin\Support\AdminView.php(34): Modules\Admin\Support\AdminView::{closure:Modules\Admin\Support\AdminView::render():31}('D:\\wamp64\\www\\S...', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\AdminBaseController.php(28): Modules\Admin\Support\AdminView::render('courses/form', Array)
+#4 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(84): Modules\Admin\Controllers\AdminBaseController->admPage('courses/form', Array, '\xE0\xB9\x81\xE0\xB8\x81\xE0\xB9\x89\xE0\xB9\x84\xE0\xB8\x82...', 'courses')
+#5 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->edit('9')
+#6 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 D:\wamp64\www\SOT\public\index.php(34): App\Core\App->run()
+#9 {main}
+[2026-11-03 16:16:53] PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'time_text' in 'field list' in D:\wamp64\www\SOT\core\Database.php:102
+#0 D:\wamp64\www\SOT\core\Database.php(102): PDO->prepare('UPDATE `sot_cou...')
+#1 D:\wamp64\www\SOT\core\Database.php(175): App\Core\Database->query('UPDATE `sot_cou...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Models\BatchAdminModel.php(43): App\Core\Database->update('course_batches', Array, '`id` = ?', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(184): Modules\Admin\Models\BatchAdminModel->update(1, Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->updateBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-03 16:20:14] PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'description' in 'field list' in D:\wamp64\www\SOT\core\Database.php:102
+#0 D:\wamp64\www\SOT\core\Database.php(102): PDO->prepare('UPDATE `sot_cou...')
+#1 D:\wamp64\www\SOT\core\Database.php(175): App\Core\Database->query('UPDATE `sot_cou...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Models\BatchAdminModel.php(43): App\Core\Database->update('course_batches', Array, '`id` = ?', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(183): Modules\Admin\Models\BatchAdminModel->update(1, Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->updateBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-03 16:22:40] PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'brochure_image' in 'field list' in D:\wamp64\www\SOT\core\Database.php:102
+#0 D:\wamp64\www\SOT\core\Database.php(102): PDO->prepare('UPDATE `sot_cou...')
+#1 D:\wamp64\www\SOT\core\Database.php(175): App\Core\Database->query('UPDATE `sot_cou...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Models\BatchAdminModel.php(43): App\Core\Database->update('course_batches', Array, '`id` = ?', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(183): Modules\Admin\Models\BatchAdminModel->update(1, Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->updateBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}
+[2026-11-03 16:29:56] PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'price_1' in 'field list' in D:\wamp64\www\SOT\core\Database.php:102
+#0 D:\wamp64\www\SOT\core\Database.php(102): PDO->prepare('UPDATE `sot_cou...')
+#1 D:\wamp64\www\SOT\core\Database.php(175): App\Core\Database->query('UPDATE `sot_cou...', Array)
+#2 D:\wamp64\www\SOT\modules\Admin\Models\BatchAdminModel.php(43): App\Core\Database->update('course_batches', Array, '`id` = ?', Array)
+#3 D:\wamp64\www\SOT\modules\Admin\Controllers\CourseController.php(183): Modules\Admin\Models\BatchAdminModel->update(1, Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\CourseController->updateBatch('9', '1')
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#8 {main}

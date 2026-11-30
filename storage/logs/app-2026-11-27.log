@@ -1,0 +1,135 @@
+[2026-11-27 10:12:49] TypeError: Modules\LearningCenter\Controllers\Learner\PlayerController::show(): Argument #1 ($batchId) must be of type int, string given, called in D:\wamp64\www\SOT\core\Router.php on line 171 in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\PlayerController.php:14
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\PlayerController->show('4')
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-27 10:35:38] TypeError: Modules\Admin\Controllers\EvaluationController::__construct(): Argument #1 ($pdo) must be of type PDO, App\Core\App given, called in D:\wamp64\www\SOT\core\Router.php on line 171 in D:\wamp64\www\SOT\modules\Admin\Controllers\EvaluationController.php:22
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\EvaluationController->__construct(Object(App\Core\App))
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-27 10:47:29] Error: Cannot access private property App\Core\App::$db in D:\wamp64\www\SOT\modules\Admin\Controllers\EvaluationController.php:53
+#0 D:\wamp64\www\SOT\modules\Admin\Controllers\EvaluationController.php(34): Modules\Admin\Controllers\EvaluationController->resolvePdoFromApp(Object(App\Core\App))
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\EvaluationController->__construct(Object(App\Core\App))
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-27 11:07:08] TypeError: Modules\Admin\Controllers\EvaluationController::form(): Argument #1 ($id) must be of type int, string given, called in D:\wamp64\www\SOT\core\Router.php on line 171 in D:\wamp64\www\SOT\modules\Admin\Controllers\EvaluationController.php:159
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\EvaluationController->form('1')
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-27 11:07:53] TypeError: Modules\Admin\Controllers\EvaluationController::form(): Argument #1 ($id) must be of type int, string given, called in D:\wamp64\www\SOT\core\Router.php on line 171 in D:\wamp64\www\SOT\modules\Admin\Controllers\EvaluationController.php:159
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\EvaluationController->form('1')
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-27 11:10:19] TypeError: Modules\Admin\Controllers\EvaluationController::form(): Argument #1 ($id) must be of type int, string given, called in D:\wamp64\www\SOT\core\Router.php on line 171 in D:\wamp64\www\SOT\modules\Admin\Controllers\EvaluationController.php:159
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\EvaluationController->form('1')
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-27 11:12:28] TypeError: Modules\Admin\Controllers\EvaluationController::form(): Argument #1 ($id) must be of type int, string given, called in D:\wamp64\www\SOT\core\Router.php on line 171 in D:\wamp64\www\SOT\modules\Admin\Controllers\EvaluationController.php:159
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\EvaluationController->form('1')
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-27 11:27:37] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Admin\\Controllers\\EvaluationController","index"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-27 14:03:48] TypeError: Modules\Admin\Controllers\EvaluationController::pdo(): Return value must be of type PDO, App\Core\Database returned in D:\wamp64\www\SOT\modules\Admin\Controllers\EvaluationController.php:24
+#0 D:\wamp64\www\SOT\modules\Admin\Controllers\EvaluationController.php(92): Modules\Admin\Controllers\EvaluationController->pdo()
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Admin\Controllers\EvaluationController->form('1')
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-27 14:41:30] TypeError: Modules\LearningCenter\Controllers\Learner\PlayerController::show(): Argument #1 ($batchId) must be of type int, string given, called in D:\wamp64\www\SOT\core\Router.php on line 171 in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\PlayerController.php:14
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\PlayerController->show('9')
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-27 14:41:33] TypeError: Modules\LearningCenter\Controllers\Learner\PlayerController::show(): Argument #1 ($batchId) must be of type int, string given, called in D:\wamp64\www\SOT\core\Router.php on line 171 in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\PlayerController.php:14
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\PlayerController->show('6')
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-27 15:59:42] TypeError: Modules\LearningCenter\Controllers\Learner\PlayerController::show(): Argument #1 ($batchId) must be of type int, string given, called in D:\wamp64\www\SOT\core\Router.php on line 171 in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\PlayerController.php:14
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\PlayerController->show('4')
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-27 16:06:46] ErrorException: Undefined variable $gate in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\PlayerController.php:20
+#0 D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\PlayerController.php(20): App\Core\ErrorHandler::handleError(2, 'Undefined varia...', 'D:\\wamp64\\www\\S...', 20)
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\PlayerController->show(4)
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-27 16:09:46] ErrorException: Undefined variable $gate in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\PlayerController.php:20
+#0 D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\PlayerController.php(20): App\Core\ErrorHandler::handleError(2, 'Undefined varia...', 'D:\\wamp64\\www\\S...', 20)
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\PlayerController->show(4)
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-27 16:29:31] Error: Class "Modules\LearningCenter\Services\AccessLogModel" not found in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\StreamController.php:63
+#0 D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\StreamController.php(22): Modules\LearningCenter\Controllers\Learner\StreamController->guardAndStream(4, '591491af44350b6...', 'pdf', 'download_pdf')
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\StreamController->pdf('4', '591491af44350b6...')
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-27 16:29:41] Error: Class "Modules\LearningCenter\Services\AccessLogModel" not found in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\StreamController.php:63
+#0 D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\StreamController.php(22): Modules\LearningCenter\Controllers\Learner\StreamController->guardAndStream(4, '591491af44350b6...', 'pdf', 'download_pdf')
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\StreamController->pdf('4', '591491af44350b6...')
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-27 16:30:29] Error: Class "Modules\LearningCenter\Services\AccessLogModel" not found in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\ProgressController.php:40
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\ProgressController->update()
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-27 16:30:59] Error: Class "Modules\LearningCenter\Services\AccessLogModel" not found in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\StreamController.php:63
+#0 D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\StreamController.php(22): Modules\LearningCenter\Controllers\Learner\StreamController->guardAndStream(4, '591491af44350b6...', 'pdf', 'download_pdf')
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\StreamController->pdf('4', '591491af44350b6...')
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-27 16:33:36] Error: Class "Modules\LearningCenter\Services\AccessLogModel" not found in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\StreamController.php:63
+#0 D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\StreamController.php(22): Modules\LearningCenter\Controllers\Learner\StreamController->guardAndStream(4, '591491af44350b6...', 'pdf', 'download_pdf')
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\StreamController->pdf('4', '591491af44350b6...')
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-27 16:33:39] Error: Class "Modules\LearningCenter\Services\AccessLogModel" not found in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\StreamController.php:63
+#0 D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\StreamController.php(22): Modules\LearningCenter\Controllers\Learner\StreamController->guardAndStream(4, '591491af44350b6...', 'pdf', 'download_pdf')
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\StreamController->pdf('4', '591491af44350b6...')
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-27 16:34:10] Error: Class "Modules\LearningCenter\Services\AccessLogModel" not found in D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\StreamController.php:63
+#0 D:\wamp64\www\SOT\modules\LearningCenter\Controllers\Learner\StreamController.php(22): Modules\LearningCenter\Controllers\Learner\StreamController->guardAndStream(4, '591491af44350b6...', 'pdf', 'download_pdf')
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\LearningCenter\Controllers\Learner\StreamController->pdf('4', '591491af44350b6...')
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}

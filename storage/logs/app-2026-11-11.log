@@ -1,0 +1,76 @@
+[2026-11-11 22:47:02] ErrorException: Undefined array key "course_type" in C:\xampp\htdocs\SOT\modules\Cart\Views\index.php:47
+#0 C:\xampp\htdocs\SOT\modules\Cart\Views\index.php(47): App\Core\ErrorHandler::handleError(2, 'Undefined array...', 'C:\\xampp\\htdocs...', 47)
+#1 C:\xampp\htdocs\SOT\core\View.php(172): include('C:\\xampp\\htdocs...')
+#2 C:\xampp\htdocs\SOT\core\View.php(72): App\Core\View->renderFile('C:\\xampp\\htdocs...', Array)
+#3 C:\xampp\htdocs\SOT\core\helpers.php(71): App\Core\View->render('Cart::index', Array, 'layout')
+#4 C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php(34): view('Cart::index', Array)
+#5 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#6 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-11 22:48:28] ErrorException: Undefined array key "course_type" in C:\xampp\htdocs\SOT\modules\Cart\Views\index.php:47
+#0 C:\xampp\htdocs\SOT\modules\Cart\Views\index.php(47): App\Core\ErrorHandler::handleError(2, 'Undefined array...', 'C:\\xampp\\htdocs...', 47)
+#1 C:\xampp\htdocs\SOT\core\View.php(172): include('C:\\xampp\\htdocs...')
+#2 C:\xampp\htdocs\SOT\core\View.php(72): App\Core\View->renderFile('C:\\xampp\\htdocs...', Array)
+#3 C:\xampp\htdocs\SOT\core\helpers.php(71): App\Core\View->render('Cart::index', Array, 'layout')
+#4 C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php(34): view('Cart::index', Array)
+#5 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#6 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-11 22:58:41] ErrorException: Undefined array key "course_type" in C:\xampp\htdocs\SOT\modules\Catalog\Views\show.php:188
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Views\show.php(188): App\Core\ErrorHandler::handleError(2, 'Undefined array...', 'C:\\xampp\\htdocs...', 188)
+#1 C:\xampp\htdocs\SOT\core\View.php(172): include('C:\\xampp\\htdocs...')
+#2 C:\xampp\htdocs\SOT\core\View.php(72): App\Core\View->renderFile('C:\\xampp\\htdocs...', Array)
+#3 C:\xampp\htdocs\SOT\core\Controller.php(25): App\Core\View->render('Catalog::show', Array, 'layout')
+#4 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(77): App\Core\Controller->view('Catalog::show', Array)
+#5 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->show('legal-waste-man...')
+#6 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-11 23:03:31] ErrorException: Undefined array key "type" in C:\xampp\htdocs\SOT\modules\Cart\Views\index.php:50
+#0 C:\xampp\htdocs\SOT\modules\Cart\Views\index.php(50): App\Core\ErrorHandler::handleError(2, 'Undefined array...', 'C:\\xampp\\htdocs...', 50)
+#1 C:\xampp\htdocs\SOT\core\View.php(172): include('C:\\xampp\\htdocs...')
+#2 C:\xampp\htdocs\SOT\core\View.php(72): App\Core\View->renderFile('C:\\xampp\\htdocs...', Array)
+#3 C:\xampp\htdocs\SOT\core\helpers.php(71): App\Core\View->render('Cart::index', Array, 'layout')
+#4 C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php(34): view('Cart::index', Array)
+#5 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#6 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-11 23:15:56] ErrorException: Undefined array key "course_type" in C:\xampp\htdocs\SOT\modules\Cart\Views\index.php:43
+#0 C:\xampp\htdocs\SOT\modules\Cart\Views\index.php(43): App\Core\ErrorHandler::handleError(2, 'Undefined array...', 'C:\\xampp\\htdocs...', 43)
+#1 C:\xampp\htdocs\SOT\core\View.php(172): include('C:\\xampp\\htdocs...')
+#2 C:\xampp\htdocs\SOT\core\View.php(72): App\Core\View->renderFile('C:\\xampp\\htdocs...', Array)
+#3 C:\xampp\htdocs\SOT\core\helpers.php(71): App\Core\View->render('Cart::index', Array, 'layout')
+#4 C:\xampp\htdocs\SOT\modules\Cart\Controllers\CartController.php(34): view('Cart::index', Array)
+#5 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#6 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}
+[2026-11-11 23:51:08] ErrorException: Undefined property: Modules\Cart\Controllers\CheckoutController::$auth in C:\xampp\htdocs\SOT\modules\Cart\Controllers\CheckoutController.php:38
+#0 C:\xampp\htdocs\SOT\modules\Cart\Controllers\CheckoutController.php(38): App\Core\ErrorHandler::handleError(2, 'Undefined prope...', 'C:\\xampp\\htdocs...', 38)
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CheckoutController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-11 23:53:28] ArgumentCountError: Too few arguments to function App\Core\Controller::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Cart\Controllers\CheckoutController.php on line 28 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Controller.php:21
+#0 C:\xampp\htdocs\SOT\modules\Cart\Controllers\CheckoutController.php(28): App\Core\Controller->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CheckoutController->__construct(Object(App\Core\App))
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-11 23:54:17] ErrorException: Undefined property: Modules\Cart\Controllers\CheckoutController::$view in C:\xampp\htdocs\SOT\modules\Cart\Controllers\CheckoutController.php:41
+#0 C:\xampp\htdocs\SOT\modules\Cart\Controllers\CheckoutController.php(41): App\Core\ErrorHandler::handleError(2, 'Undefined prope...', 'C:\\xampp\\htdocs...', 41)
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Cart\Controllers\CheckoutController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}

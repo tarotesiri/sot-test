@@ -1,0 +1,133 @@
+[2026-10-30 09:38:14] InvalidArgumentException: ชื่อ view ไม่ถูกต้อง: Modules\Auth\Views\login in D:\wamp64\www\SOT\core\View.php:161
+#0 D:\wamp64\www\SOT\core\View.php(128): App\Core\View->guard('Modules\\Auth\\Vi...')
+#1 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->resolve('Modules\\Auth\\Vi...')
+#2 D:\wamp64\www\SOT\core\helpers.php(71): App\Core\View->render('Modules\\Auth\\Vi...', Array, 'layout')
+#3 D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php(115): view('Modules\\Auth\\Vi...', Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Auth\Controllers\AuthController->showLoginForm()
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#8 {main}
+[2026-10-30 09:38:21] InvalidArgumentException: ชื่อ view ไม่ถูกต้อง: Modules\Auth\Views\login in D:\wamp64\www\SOT\core\View.php:161
+#0 D:\wamp64\www\SOT\core\View.php(128): App\Core\View->guard('Modules\\Auth\\Vi...')
+#1 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->resolve('Modules\\Auth\\Vi...')
+#2 D:\wamp64\www\SOT\core\helpers.php(71): App\Core\View->render('Modules\\Auth\\Vi...', Array, 'layout')
+#3 D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php(115): view('Modules\\Auth\\Vi...', Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Auth\Controllers\AuthController->showLoginForm()
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#8 {main}
+[2026-10-30 09:47:35] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Auth\\Controllers\\AuthController","showRegisterForm"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#3 {main}
+[2026-10-30 09:47:45] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Auth\\Controllers\\AuthController","showRegisterForm"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#3 {main}
+[2026-10-30 09:47:48] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Auth\\Controllers\\AuthController","showRegisterForm"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#3 {main}
+[2026-10-30 10:01:58] ErrorException: Cannot redeclare Modules\Auth\Controllers\AuthController::loginProcess() in D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php:127
+#0 [internal function]: App\Core\ErrorHandler::handleShutdown()
+#1 {main}
+[2026-10-30 10:02:24] ErrorException: Cannot redeclare Modules\Auth\Controllers\AuthController::loginProcess() in D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php:127
+#0 [internal function]: App\Core\ErrorHandler::handleShutdown()
+#1 {main}
+[2026-10-30 10:02:34] ErrorException: Cannot redeclare Modules\Auth\Controllers\AuthController::loginProcess() in D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php:127
+#0 [internal function]: App\Core\ErrorHandler::handleShutdown()
+#1 {main}
+[2026-10-30 10:04:40] ErrorException: Cannot redeclare Modules\Auth\Controllers\AuthController::loginProcess() in D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php:127
+#0 [internal function]: App\Core\ErrorHandler::handleShutdown()
+#1 {main}
+[2026-10-30 10:05:39] ErrorException: Cannot redeclare Modules\Auth\Controllers\AuthController::loginProcess() in D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php:127
+#0 [internal function]: App\Core\ErrorHandler::handleShutdown()
+#1 {main}
+[2026-10-30 10:05:46] ErrorException: Cannot redeclare Modules\Auth\Controllers\AuthController::loginProcess() in D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php:127
+#0 [internal function]: App\Core\ErrorHandler::handleShutdown()
+#1 {main}
+[2026-10-30 10:07:58] ErrorException: Cannot redeclare Modules\Auth\Controllers\AuthController::loginProcess() in D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php:127
+#0 [internal function]: App\Core\ErrorHandler::handleShutdown()
+#1 {main}
+[2026-10-30 11:05:54] Error: Call to undefined method Modules\Auth\Controllers\AuthController::request() in D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php:23
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\Auth\Controllers\AuthController->loginProcess()
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-30 11:08:59] Error: Call to undefined method App\Core\Request::post() in D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php:28
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\Auth\Controllers\AuthController->loginProcess()
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-30 13:17:59] ErrorException: include(D:\wamp64\www\SOT\modules\Auth\Views/../../Views/partials/header.php): Failed to open stream: No such file or directory in D:\wamp64\www\SOT\modules\Auth\Views\dashboard.php:35
+#0 D:\wamp64\www\SOT\modules\Auth\Views\dashboard.php(35): App\Core\ErrorHandler::handleError(2, 'include(D:\\wamp...', 'D:\\wamp64\\www\\S...', 35)
+#1 D:\wamp64\www\SOT\modules\Auth\Views\dashboard.php(35): include()
+#2 D:\wamp64\www\SOT\modules\Auth\Controllers\DashboardController.php(32): include('D:\\wamp64\\www\\S...')
+#3 D:\wamp64\www\SOT\core\Router.php(171): Modules\Auth\Controllers\DashboardController->index()
+#4 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#5 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#6 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#7 {main}
+[2026-10-30 13:49:10] RuntimeException: ไม่พบไฟล์ Theme: modules/Auth/Views/dashboard in D:\wamp64\www\SOT\core\View.php:155
+#0 D:\wamp64\www\SOT\core\View.php(130): App\Core\View->themeFile('modules/Auth/Vi...')
+#1 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->resolve('modules/Auth/Vi...')
+#2 D:\wamp64\www\SOT\core\helpers.php(71): App\Core\View->render('modules/Auth/Vi...', Array, 'layout')
+#3 D:\wamp64\www\SOT\modules\Auth\Controllers\DashboardController.php(33): view('modules/Auth/Vi...', Array)
+#4 D:\wamp64\www\SOT\core\Router.php(171): Modules\Auth\Controllers\DashboardController->index()
+#5 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#6 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#7 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#8 {main}
+[2026-10-30 14:15:03] ErrorException: strict_types declaration must be the very first statement in the script in D:\wamp64\www\SOT\modules\Auth\Views\dashboard.php:80
+#0 [internal function]: App\Core\ErrorHandler::handleShutdown()
+#1 {main}
+[2026-10-30 14:48:50] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Auth\\Controllers\\AuthController","registerProcess"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#3 {main}
+[2026-10-30 14:50:02] Error: Class "Modules\Auth\Controllers\App" not found in D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php:164
+#0 D:\wamp64\www\SOT\core\Router.php(171): Modules\Auth\Controllers\AuthController->registerProcess()
+#1 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#4 {main}
+[2026-10-30 15:14:05] RuntimeException: ไม่พบไฟล์ View: Auth::register in D:\wamp64\www\SOT\core\View.php:141
+#0 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->resolve('Auth::register')
+#1 D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php(228): App\Core\View->render('Auth::register', Array)
+#2 D:\wamp64\www\SOT\core\Router.php(171): Modules\Auth\Controllers\AuthController->registerProcess()
+#3 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#4 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#5 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#6 {main}
+[2026-10-30 16:13:58] ErrorException: Undefined array key "auth_error" in D:\wamp64\www\SOT\modules\Auth\Views\_register_form.php:3
+#0 D:\wamp64\www\SOT\modules\Auth\Views\_register_form.php(3): App\Core\ErrorHandler::handleError(2, 'Undefined array...', 'D:\\wamp64\\www\\S...', 3)
+#1 D:\wamp64\www\SOT\modules\Auth\Views\login.php(16): include('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\core\View.php(172): include('D:\\wamp64\\www\\S...')
+#3 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->renderFile('D:\\wamp64\\www\\S...', Array)
+#4 D:\wamp64\www\SOT\core\helpers.php(71): App\Core\View->render('Auth::login', Array, 'layout')
+#5 D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php(212): view('Auth::login', Array)
+#6 D:\wamp64\www\SOT\core\Router.php(171): Modules\Auth\Controllers\AuthController->showRegisterForm()
+#7 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#8 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#9 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#10 {main}
+[2026-10-30 16:14:01] ErrorException: Undefined array key "auth_error" in D:\wamp64\www\SOT\modules\Auth\Views\_register_form.php:3
+#0 D:\wamp64\www\SOT\modules\Auth\Views\_register_form.php(3): App\Core\ErrorHandler::handleError(2, 'Undefined array...', 'D:\\wamp64\\www\\S...', 3)
+#1 D:\wamp64\www\SOT\modules\Auth\Views\login.php(16): include('D:\\wamp64\\www\\S...')
+#2 D:\wamp64\www\SOT\core\View.php(172): include('D:\\wamp64\\www\\S...')
+#3 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->renderFile('D:\\wamp64\\www\\S...', Array)
+#4 D:\wamp64\www\SOT\core\helpers.php(71): App\Core\View->render('Auth::login', Array, 'layout')
+#5 D:\wamp64\www\SOT\modules\Auth\Controllers\AuthController.php(212): view('Auth::login', Array)
+#6 D:\wamp64\www\SOT\core\Router.php(171): Modules\Auth\Controllers\AuthController->showRegisterForm()
+#7 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#8 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#9 D:\wamp64\www\SOT\public\index.php(32): App\Core\App->run()
+#10 {main}

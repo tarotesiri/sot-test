@@ -1,0 +1,51 @@
+[2026-11-06 11:07:18] Error: Call to undefined function get_current_time() in D:\wamp64\www\SOT\public\index.php:44
+#0 {main}
+[2026-11-06 16:17:49] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php on line 25 and exactly 1 expected in D:\wamp64\www\SOT\core\Model.php:30
+#0 D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php(25): App\Core\Model->__construct()
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-06 16:18:25] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php on line 25 and exactly 1 expected in D:\wamp64\www\SOT\core\Model.php:30
+#0 D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php(25): App\Core\Model->__construct()
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-06 16:18:29] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php on line 25 and exactly 1 expected in D:\wamp64\www\SOT\core\Model.php:30
+#0 D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php(25): App\Core\Model->__construct()
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-06 16:18:30] ArgumentCountError: Too few arguments to function App\Core\Model::__construct(), 0 passed in D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php on line 25 and exactly 1 expected in D:\wamp64\www\SOT\core\Model.php:30
+#0 D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php(25): App\Core\Model->__construct()
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-06 16:22:41] Error: Call to undefined method Modules\Cart\Models\CartModel::db() in D:\wamp64\www\SOT\modules\Cart\Models\CartModel.php:22
+#0 D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php(29): Modules\Cart\Models\CartModel->getActiveCart(1)
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-06 16:24:50] Error: Call to undefined function Modules\Cart\Models\App_Core_Database_Or_Similar() in D:\wamp64\www\SOT\modules\Cart\Models\CartModel.php:22
+#0 D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php(29): Modules\Cart\Models\CartModel->getActiveCart(1)
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-06 16:28:47] ParseError: syntax error, unexpected variable "$database", expecting ";" or "{" in D:\wamp64\www\SOT\modules\Cart\Models\CartModel.php:22
+#0 D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php(28): {closure:D:\wamp64\www\SOT\core\bootstrap.php:22}('Modules\\Cart\\Mo...')
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->index()
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}

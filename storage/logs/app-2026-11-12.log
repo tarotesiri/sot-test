@@ -1,0 +1,42 @@
+[2026-11-12 11:00:38] RuntimeException: ไม่พบ Module: Basket (ต้องมีไฟล์ modules/Basket/Module.php) in D:\wamp64\www\SOT\core\App.php:93
+#0 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#3 {main}
+[2026-11-12 11:00:50] RuntimeException: ไม่พบ Module: Basket (ต้องมีไฟล์ modules/Basket/Module.php) in D:\wamp64\www\SOT\core\App.php:93
+#0 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#3 {main}
+[2026-11-12 11:01:39] RuntimeException: ไม่พบ Module: Basket (ต้องมีไฟล์ modules/Basket/Module.php) in D:\wamp64\www\SOT\core\App.php:93
+#0 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#3 {main}
+[2026-11-12 11:02:04] RuntimeException: ไม่พบ Module: Basket (ต้องมีไฟล์ modules/Basket/Module.php) in D:\wamp64\www\SOT\core\App.php:93
+#0 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#3 {main}
+[2026-11-12 11:02:06] RuntimeException: ไม่พบ Module: Basket (ต้องมีไฟล์ modules/Basket/Module.php) in D:\wamp64\www\SOT\core\App.php:93
+#0 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#3 {main}
+[2026-11-12 11:02:07] RuntimeException: ไม่พบ Module: Basket (ต้องมีไฟล์ modules/Basket/Module.php) in D:\wamp64\www\SOT\core\App.php:93
+#0 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#3 {main}
+[2026-11-12 11:02:07] RuntimeException: ไม่พบ Module: Basket (ต้องมีไฟล์ modules/Basket/Module.php) in D:\wamp64\www\SOT\core\App.php:93
+#0 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#3 {main}
+[2026-11-12 13:05:05] ArgumentCountError: Too few arguments to function App\Core\Controller::__construct(), 0 passed in D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php on line 26 and exactly 1 expected in D:\wamp64\www\SOT\core\Controller.php:21
+#0 D:\wamp64\www\SOT\modules\Cart\Controllers\CartController.php(26): App\Core\Controller->__construct()
+#1 D:\wamp64\www\SOT\core\Router.php(171): Modules\Cart\Controllers\CartController->__construct(Object(App\Core\App))
+#2 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}

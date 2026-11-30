@@ -1,0 +1,112 @@
+[2026-11-09 22:25:52] RuntimeException: ไม่พบ Module: Cart (ต้องมีไฟล์ modules/Cart/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(33): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-11-09 22:25:52] PDOException: SQLSTATE[3D000]: Invalid catalog name: 1046 No database selected in C:\xampp\htdocs\SOT\core\Database.php:102
+#0 C:\xampp\htdocs\SOT\core\Database.php(102): PDO->prepare('SELECT setting_...')
+#1 C:\xampp\htdocs\SOT\core\Database.php(128): App\Core\Database->query('SELECT setting_...', Array)
+#2 C:\xampp\htdocs\SOT\core\Settings.php(37): App\Core\Database->fetchAll('SELECT setting_...')
+#3 C:\xampp\htdocs\SOT\core\Settings.php(47): App\Core\Settings->all()
+#4 C:\xampp\htdocs\SOT\core\helpers.php(61): App\Core\Settings->get('site_name', 'SIAM Training')
+#5 C:\xampp\htdocs\SOT\themes\default\layout.php(16): setting('site_name', 'SIAM Training')
+#6 C:\xampp\htdocs\SOT\core\View.php(172): include('C:\\xampp\\htdocs...')
+#7 C:\xampp\htdocs\SOT\core\View.php(76): App\Core\View->renderFile('C:\\xampp\\htdocs...', Array)
+#8 C:\xampp\htdocs\SOT\core\ErrorHandler.php(108): App\Core\View->render('errors/500', Array)
+#9 [internal function]: App\Core\ErrorHandler::handleException(Object(RuntimeException))
+#10 {main}
+[2026-11-09 22:26:02] RuntimeException: ไม่พบ Module: Cart (ต้องมีไฟล์ modules/Cart/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(33): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-11-09 22:26:02] PDOException: SQLSTATE[3D000]: Invalid catalog name: 1046 No database selected in C:\xampp\htdocs\SOT\core\Database.php:102
+#0 C:\xampp\htdocs\SOT\core\Database.php(102): PDO->prepare('SELECT setting_...')
+#1 C:\xampp\htdocs\SOT\core\Database.php(128): App\Core\Database->query('SELECT setting_...', Array)
+#2 C:\xampp\htdocs\SOT\core\Settings.php(37): App\Core\Database->fetchAll('SELECT setting_...')
+#3 C:\xampp\htdocs\SOT\core\Settings.php(47): App\Core\Settings->all()
+#4 C:\xampp\htdocs\SOT\core\helpers.php(61): App\Core\Settings->get('site_name', 'SIAM Training')
+#5 C:\xampp\htdocs\SOT\themes\default\layout.php(16): setting('site_name', 'SIAM Training')
+#6 C:\xampp\htdocs\SOT\core\View.php(172): include('C:\\xampp\\htdocs...')
+#7 C:\xampp\htdocs\SOT\core\View.php(76): App\Core\View->renderFile('C:\\xampp\\htdocs...', Array)
+#8 C:\xampp\htdocs\SOT\core\ErrorHandler.php(108): App\Core\View->render('errors/500', Array)
+#9 [internal function]: App\Core\ErrorHandler::handleException(Object(RuntimeException))
+#10 {main}
+[2026-11-09 22:26:43] RuntimeException: ไม่พบ Module: Cart (ต้องมีไฟล์ modules/Cart/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(33): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-11-09 22:26:57] RuntimeException: ไม่พบ Module: Cart (ต้องมีไฟล์ modules/Cart/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(33): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-11-09 22:26:59] RuntimeException: ไม่พบ Module: Cart (ต้องมีไฟล์ modules/Cart/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(33): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-11-09 22:27:00] RuntimeException: ไม่พบ Module: Cart (ต้องมีไฟล์ modules/Cart/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(33): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-11-09 22:27:01] RuntimeException: ไม่พบ Module: Cart (ต้องมีไฟล์ modules/Cart/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(33): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-11-09 22:27:01] RuntimeException: ไม่พบ Module: Cart (ต้องมีไฟล์ modules/Cart/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(33): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-11-09 22:27:02] RuntimeException: ไม่พบ Module: Cart (ต้องมีไฟล์ modules/Cart/Module.php) in C:\xampp\htdocs\SOT\core\App.php:93
+#0 C:\xampp\htdocs\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 C:\xampp\htdocs\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 C:\xampp\htdocs\SOT\public\index.php(33): require_once('C:\\xampp\\htdocs...')
+#3 {main}
+[2026-11-09 22:30:45] ArgumentCountError: Too few arguments to function App\Core\Controller::__construct(), 0 passed in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php on line 25 and exactly 1 expected in C:\xampp\htdocs\SOT\core\Controller.php:21
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(25): App\Core\Controller->__construct()
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->__construct(Object(App\Core\App))
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-09 23:02:48] ParseError: syntax error, unexpected token "{" in C:\xampp\htdocs\SOT\modules\Catalog\Models\CourseModel.php:60
+#0 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(39): {closure:C:\xampp\htdocs\SOT\core\bootstrap.php:22}('Modules\\Catalog...')
+#1 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-09 23:17:46] Error: Call to undefined method Modules\Catalog\Models\CourseModel::getSessions() in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:71
+#0 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->show('member-free-tax')
+#1 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#2 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#3 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#4 {main}
+[2026-11-09 23:36:05] ParseError: syntax error, unexpected token "`" in C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php:69
+#0 [internal function]: {closure:C:\xampp\htdocs\SOT\core\bootstrap.php:22}('Modules\\Catalog...')
+#1 C:\xampp\htdocs\SOT\core\Router.php(168): class_exists('Modules\\Catalog...')
+#2 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#3 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#4 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#5 {main}
+[2026-11-09 23:37:36] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Catalog\\Controllers\\CatalogController","index"] in C:\xampp\htdocs\SOT\core\Router.php:169
+#0 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-09 23:39:36] PDOException: SQLSTATE[42S21]: Column already exists: 1060 Duplicate column name 'description' in C:\xampp\htdocs\SOT\core\Database.php:102
+#0 C:\xampp\htdocs\SOT\core\Database.php(102): PDO->prepare('SELECT COUNT(*)...')
+#1 C:\xampp\htdocs\SOT\core\Database.php(134): App\Core\Database->query('SELECT COUNT(*)...', Array)
+#2 C:\xampp\htdocs\SOT\core\Database.php(198): App\Core\Database->value('SELECT COUNT(*)...', Array)
+#3 C:\xampp\htdocs\SOT\modules\Catalog\Models\CourseModel.php(57): App\Core\Database->paginate('SELECT b.*, c.t...', Array, 1, 6)
+#4 C:\xampp\htdocs\SOT\modules\Catalog\Controllers\CatalogController.php(38): Modules\Catalog\Models\CourseModel->paginateBatches(Array, 1, 6)
+#5 C:\xampp\htdocs\SOT\core\Router.php(171): Modules\Catalog\Controllers\CatalogController->index()
+#6 C:\xampp\htdocs\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#7 C:\xampp\htdocs\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#8 C:\xampp\htdocs\SOT\public\index.php(35): App\Core\App->run()
+#9 {main}

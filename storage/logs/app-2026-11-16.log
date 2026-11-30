@@ -1,0 +1,164 @@
+[2026-11-16 15:29:09] ParseError: syntax error, unexpected variable "$router" in D:\wamp64\www\SOT\modules\Checkout\Module.php:28
+#0 [internal function]: {closure:D:\wamp64\www\SOT\core\bootstrap.php:22}('Modules\\Checkou...')
+#1 D:\wamp64\www\SOT\core\App.php(92): class_exists('Modules\\Checkou...')
+#2 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#3 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#4 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#5 {main}
+[2026-11-16 15:29:10] ParseError: syntax error, unexpected variable "$router" in D:\wamp64\www\SOT\modules\Checkout\Module.php:28
+#0 [internal function]: {closure:D:\wamp64\www\SOT\core\bootstrap.php:22}('Modules\\Checkou...')
+#1 D:\wamp64\www\SOT\core\App.php(92): class_exists('Modules\\Checkou...')
+#2 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#3 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#4 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#5 {main}
+[2026-11-16 15:33:10] ParseError: syntax error, unexpected variable "$router" in D:\wamp64\www\SOT\modules\Checkout\Module.php:28
+#0 [internal function]: {closure:D:\wamp64\www\SOT\core\bootstrap.php:22}('Modules\\Checkou...')
+#1 D:\wamp64\www\SOT\core\App.php(92): class_exists('Modules\\Checkou...')
+#2 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#3 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#4 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#5 {main}
+[2026-11-16 15:33:20] ParseError: syntax error, unexpected variable "$router" in D:\wamp64\www\SOT\modules\Checkout\Module.php:28
+#0 [internal function]: {closure:D:\wamp64\www\SOT\core\bootstrap.php:22}('Modules\\Checkou...')
+#1 D:\wamp64\www\SOT\core\App.php(92): class_exists('Modules\\Checkou...')
+#2 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#3 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#4 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#5 {main}
+[2026-11-16 15:34:35] ParseError: syntax error, unexpected variable "$router" in D:\wamp64\www\SOT\modules\Checkout\Module.php:28
+#0 [internal function]: {closure:D:\wamp64\www\SOT\core\bootstrap.php:22}('Modules\\Checkou...')
+#1 D:\wamp64\www\SOT\core\App.php(92): class_exists('Modules\\Checkou...')
+#2 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#3 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#4 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#5 {main}
+[2026-11-16 15:34:36] ParseError: syntax error, unexpected variable "$router" in D:\wamp64\www\SOT\modules\Checkout\Module.php:28
+#0 [internal function]: {closure:D:\wamp64\www\SOT\core\bootstrap.php:22}('Modules\\Checkou...')
+#1 D:\wamp64\www\SOT\core\App.php(92): class_exists('Modules\\Checkou...')
+#2 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#3 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#4 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#5 {main}
+[2026-11-16 15:34:38] ParseError: syntax error, unexpected variable "$router" in D:\wamp64\www\SOT\modules\Checkout\Module.php:28
+#0 [internal function]: {closure:D:\wamp64\www\SOT\core\bootstrap.php:22}('Modules\\Checkou...')
+#1 D:\wamp64\www\SOT\core\App.php(92): class_exists('Modules\\Checkou...')
+#2 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#3 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#4 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#5 {main}
+[2026-11-16 15:34:40] ParseError: syntax error, unexpected variable "$router" in D:\wamp64\www\SOT\modules\Checkout\Module.php:28
+#0 [internal function]: {closure:D:\wamp64\www\SOT\core\bootstrap.php:22}('Modules\\Checkou...')
+#1 D:\wamp64\www\SOT\core\App.php(92): class_exists('Modules\\Checkou...')
+#2 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#3 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#4 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#5 {main}
+[2026-11-16 15:34:43] ParseError: syntax error, unexpected variable "$router" in D:\wamp64\www\SOT\modules\Checkout\Module.php:28
+#0 [internal function]: {closure:D:\wamp64\www\SOT\core\bootstrap.php:22}('Modules\\Checkou...')
+#1 D:\wamp64\www\SOT\core\App.php(92): class_exists('Modules\\Checkou...')
+#2 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#3 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#4 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#5 {main}
+[2026-11-16 15:35:41] RuntimeException: ไม่พบ Module: Checkput (ต้องมีไฟล์ modules/Checkput/Module.php) in D:\wamp64\www\SOT\core\App.php:93
+#0 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#3 {main}
+[2026-11-16 15:36:52] RuntimeException: ไม่พบ Module: Checkput (ต้องมีไฟล์ modules/Checkput/Module.php) in D:\wamp64\www\SOT\core\App.php:93
+#0 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#3 {main}
+[2026-11-16 15:36:53] RuntimeException: ไม่พบ Module: Checkput (ต้องมีไฟล์ modules/Checkput/Module.php) in D:\wamp64\www\SOT\core\App.php:93
+#0 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#3 {main}
+[2026-11-16 15:36:53] RuntimeException: ไม่พบ Module: Checkput (ต้องมีไฟล์ modules/Checkput/Module.php) in D:\wamp64\www\SOT\core\App.php:93
+#0 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#3 {main}
+[2026-11-16 15:37:30] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Checkout\\Controllers\\CartController","index"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-16 15:37:34] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Checkout\\Controllers\\CartController","index"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-16 15:39:34] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\checkout\\CheckoutController","index"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-16 15:44:45] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\checkout\\CheckoutController","index"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-16 15:44:46] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Checkout\\Controllers\\CartController","index"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-16 15:45:36] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Checkout\\Controllers\\CartController","index"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-16 15:45:37] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Checkout\\Controllers\\CartController","index"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-16 15:45:39] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Checkout\\Controllers\\CartController","index"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-16 15:45:41] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Checkout\\Controllers\\CartController","index"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-16 15:46:00] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Checkout\\Controllers\\CartController","index"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-16 15:51:12] ParseError: syntax error, unexpected token "<", expecting end of file in D:\wamp64\www\SOT\modules\Cart\Module.php:16
+#0 [internal function]: {closure:D:\wamp64\www\SOT\core\bootstrap.php:22}('Modules\\Cart\\Mo...')
+#1 D:\wamp64\www\SOT\core\App.php(92): class_exists('Modules\\Cart\\Mo...')
+#2 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#3 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#4 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#5 {main}
+[2026-11-16 15:51:40] RuntimeException: ไม่พบ Module: Checkout (ต้องมีไฟล์ modules/Checkout/Module.php) in D:\wamp64\www\SOT\core\App.php:93
+#0 D:\wamp64\www\SOT\core\App.php(50): App\Core\App->loadModules()
+#1 D:\wamp64\www\SOT\core\bootstrap.php(53): App\Core\App::boot()
+#2 D:\wamp64\www\SOT\public\index.php(33): require_once('D:\\wamp64\\www\\S...')
+#3 {main}
+[2026-11-16 15:59:41] RuntimeException: ไม่พบไฟล์ View: Cart::checkout.index in D:\wamp64\www\SOT\core\View.php:141
+#0 D:\wamp64\www\SOT\core\View.php(72): App\Core\View->resolve('Cart::checkout....')
+#1 D:\wamp64\www\SOT\core\helpers.php(71): App\Core\View->render('Cart::checkout....', Array, 'layout')
+#2 D:\wamp64\www\SOT\modules\Cart\Controllers\CheckoutController.php(66): view('Cart::checkout....', Array)
+#3 D:\wamp64\www\SOT\core\Router.php(171): Modules\Cart\Controllers\CheckoutController->index()
+#4 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#5 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#6 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#7 {main}
+[2026-11-16 16:00:51] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Cart\\Controllers\\CheckoutController","checkout"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
+[2026-11-16 16:04:59] RuntimeException: Route handler ไม่ถูกต้อง: ["Modules\\Cart\\Controllers\\CheckoutController","checkout"] in D:\wamp64\www\SOT\core\Router.php:169
+#0 D:\wamp64\www\SOT\core\Router.php(152): App\Core\Router->invoke(Array, Array)
+#1 D:\wamp64\www\SOT\core\App.php(130): App\Core\Router->dispatch(Object(App\Core\Request))
+#2 D:\wamp64\www\SOT\public\index.php(35): App\Core\App->run()
+#3 {main}
