@@ -1,4 +1,12 @@
 <?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : EnrollmentGate.php
+ * Description  : Checks learner enrollment, approval status, and access window
+ * ====================================================================
+ */
+
 declare(strict_types=1);
 
 namespace Modules\LearningCenter\Services;

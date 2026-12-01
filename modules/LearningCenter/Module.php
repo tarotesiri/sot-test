@@ -1,4 +1,12 @@
 <?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : Module.php
+ * Description  : Registers LearningCenter module routes into the application
+ * ====================================================================
+ */
+
 declare(strict_types=1);
 
 namespace Modules\LearningCenter;

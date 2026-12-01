@@ -1,4 +1,12 @@
 <?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : EmailSimulator.php
+ * Description  : Logs simulated email notifications and attachments locally
+ * ====================================================================
+ */
+
 declare(strict_types=1);
 
 namespace Modules\LearningCenter\Services;

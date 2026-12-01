@@ -1,9 +1,37 @@
 <?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : _sidebar.php
+ * Description  : Shared learner left sidebar with progress, overview & steps
+ * ====================================================================
+ */
+
 /** @var array $batch, $topics, $progressMap, $gate, $overall */
 /** @var string $currentUid */
 /** @var array|null $evaluationStep, $certificateStep */
+
 $overviewUrl = url('learn/' . (int)$batch['id']) . '?overview=1';
 $isOverviewActive = !empty($isOverviewPage);
+
+$batchLabel = trim((string)($batch['batch_no'] ?? ''));
+$dateText   = trim((string)($batch['date_text'] ?? ''));
+$batchTitleLine = trim($batchLabel . ($dateText !== '' ? ' ' . $dateText : ''));
+
+// ตรวจสอบว่ามีรายการในหลักสูตรประเภทเดียวคือแบบทดสอบ/แบบสอบถามหรือไม่
+$nonQuizItems = 0;
+$quizItems    = 0;
+foreach (($topics ?? []) as $t) {
+    foreach (($t['lessons'] ?? []) as $les) {
+        if (($les['mapped_type'] ?? '') === 'quiz') {
+            $quizItems++;
+        } else {
+            $nonQuizItems++;
+        }
+    }
+}
+$isQuizOnlyCourse = ($quizItems > 0 && $nonQuizItems === 0);
+$hasSingleTopic   = (is_array($topics ?? null) && count($topics) === 1);
 ?>
 <style>
 .lms-shell{display:grid;grid-template-columns:320px 1fr;gap:0;min-height:calc(100vh - 80px);background:#f8fafb}
@@ -31,9 +59,13 @@ $isOverviewActive = !empty($isOverviewPage);
 
 <aside class="lms-sidebar">
   <div class="lms-sidebar-header">
-    <a href="<?= url('learn') ?>" class="btn-back">← กลับหน้าหลัก</a>
+    <a href="<?= e(url('my-courses?role=learner')) ?>" class="btn-back">← กลับหน้าหลักสูตรของฉัน</a>
     <h4 style="margin:0 0 4px;color:#0a7f3f;"><?= e($batch['course_title'] ?? '') ?></h4>
-    <small style="color:#6b7280;display:block;margin-bottom:12px;"><?= e($batch['batch_no'] ?? '') ?></small>
+    <?php if ($batchTitleLine !== ''): ?>
+      <small style="color:#6b7280;display:block;margin-bottom:12px;"><?= e($batchTitleLine) ?></small>
+    <?php else: ?>
+      <div style="margin-bottom:12px;"></div>
+    <?php endif; ?>
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px;color:#4b5563;">
       <span>ความคืบหน้า</span>
       <strong><?= (int)($overall ?? 0) ?>%</strong>
@@ -44,16 +76,20 @@ $isOverviewActive = !empty($isOverviewPage);
     <?php endif; ?>
   </div>
 
-  <div class="lms-overview-bar">
-    <a href="<?= e($overviewUrl) ?>" class="lms-overview-link <?= $isOverviewActive ? 'active' : '' ?>">
-      <span>🏠</span>
-      <span>Overview</span>
-    </a>
-  </div>
+  <?php if (!$isQuizOnlyCourse): ?>
+    <div class="lms-overview-bar">
+      <a href="<?= e($overviewUrl) ?>" class="lms-overview-link <?= $isOverviewActive ? 'active' : '' ?>">
+        <span>🏠</span>
+        <span>Overview</span>
+      </a>
+    </div>
+  <?php endif; ?>
 
   <?php foreach (($topics ?? []) as $topic): ?>
     <div class="lms-topic">
-      <h4><?= e($topic['title'] ?? '') ?></h4>
+      <?php if (!$hasSingleTopic && !empty($topic['title'])): ?>
+        <h4><?= e($topic['title']) ?></h4>
+      <?php endif; ?>
       <ul>
         <?php foreach (($topic['lessons'] ?? []) as $l): ?>
           <?php
@@ -78,7 +114,6 @@ $isOverviewActive = !empty($isOverviewPage);
 
   <?php if (!empty($evaluationStep) || !empty($certificateStep)): ?>
     <div class="lms-topic" style="background:#f9fafb;border-top:2px solid #e5e7eb;">
-      <h4>ขั้นตอนสุดท้าย</h4>
       <ul>
         <?php if (!empty($evaluationStep)): ?>
           <li class="<?= (($currentUid ?? '') === ($evaluationStep['uid'] ?? '')) ? 'active' : '' ?> <?= !empty($evaluationStep['is_locked']) ? 'locked' : '' ?>">

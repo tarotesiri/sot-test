@@ -1,4 +1,12 @@
 <?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : StreamController.php
+ * Description  : Streams protected video and PDF lesson files for learners
+ * ====================================================================
+ */
+
 declare(strict_types=1);
 
 namespace Modules\LearningCenter\Controllers\Learner;

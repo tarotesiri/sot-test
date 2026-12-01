@@ -1,4 +1,12 @@
 <?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : routes.php
+ * Description  : Defines learner learning, streaming, exam, and evaluation routes
+ * ====================================================================
+ */
+
 declare(strict_types=1);
 
 namespace Modules\LearningCenter;

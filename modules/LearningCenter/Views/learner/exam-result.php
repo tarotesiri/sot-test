@@ -1,4 +1,14 @@
-<?php /** @var array $batch, $lesson, $config, $attempt, $questions, $userAnswers */ ?>
+<?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : exam-result.php
+ * Description  : Displays quiz score, pass status, and answer review
+ * ====================================================================
+ */
+
+/** @var array $batch, $lesson, $config, $attempt, $questions, $userAnswers */
+?>
 <div class="lms-shell">
   <?php include __DIR__ . '/_sidebar.php'; ?>
   <div class="lms-content-col">

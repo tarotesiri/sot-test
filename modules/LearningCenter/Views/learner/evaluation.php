@@ -1,3 +1,12 @@
+<?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : evaluation.php
+ * Description  : Learner course and instructor evaluation form view
+ * ====================================================================
+ */
+?>
 <style>
     .eval-container { max-width: 900px; margin: 30px auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
     .eval-title { text-align: center; color: #0a7f3f; margin-bottom: 10px; }

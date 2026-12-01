@@ -1,4 +1,14 @@
-<?php /** @var array $batch, $lesson, $attempts, $max */ ?>
+<?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : exam-limit.php
+ * Description  : Displays message when learner reaches max exam attempts
+ * ====================================================================
+ */
+
+/** @var array $batch, $lesson, $attempts, $max */
+?>
 <div class="lms-shell">
   <?php include __DIR__ . '/_sidebar.php'; ?>
   <div class="lms-content-col">
@@ -18,8 +28,8 @@
         <a href="<?= url('learn/' . (int)($batch['id'] ?? 0)) . '?overview=1' ?>" style="display: inline-block; padding: 10px 24px; background: #0a7f3f; color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600;">
           กลับไปหน้า Overview
         </a>
-        <a href="<?= url('learn') ?>" style="display: inline-block; padding: 10px 24px; background: #f3f4f6; color: #374151; text-decoration: none; border-radius: 6px; font-weight: 600;">
-          กลับหน้ารวมคอร์ส
+        <a href="<?= e(url('my-courses?role=learner')) ?>" style="display: inline-block; padding: 10px 24px; background: #f3f4f6; color: #374151; text-decoration: none; border-radius: 6px; font-weight: 600;">
+          กลับหน้าหลักสูตรของฉัน
         </a>
       </div>
     </div>

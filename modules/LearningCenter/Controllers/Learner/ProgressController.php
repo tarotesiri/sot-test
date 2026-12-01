@@ -1,10 +1,18 @@
 <?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : ProgressController.php
+ * Description  : Handles learner lesson progress updates and access logs
+ * ====================================================================
+ */
+
 declare(strict_types=1);
 
 namespace Modules\LearningCenter\Controllers\Learner;
 
 use App\Core\Controller;
-use Modules\LearningCenter\Models\AccessLogModel; // ★ เพิ่ม Import Model
+use Modules\LearningCenter\Models\AccessLogModel;
 use Modules\LearningCenter\Services\EnrollmentGate;
 use Modules\LearningCenter\Services\ProgressCalculator;
 
@@ -17,7 +25,7 @@ final class ProgressController extends Controller
             $batchId = (int) $this->request()->input('batch_id', 0);
             $uid     = (string) $this->request()->input('lesson_uid', '');
             $type    = (string) $this->request()->input('lesson_type', 'video');
-            
+
             $current = (int) $this->request()->input('current', 0);
             $dur     = (int) $this->request()->input('duration', 0);
             $minWatchPct = (int) $this->request()->input('min_pct', 100);
@@ -40,9 +48,7 @@ final class ProgressController extends Controller
             }
 
             $this->json(['ok' => true, 'percent' => $result['percent'], 'status' => $result['status']]);
-            
         } catch (\Throwable $e) {
-            // ดักจับ Error ทั้งหมดและส่ง JSON กลับไปแทนการปล่อยเป็น HTML 500
             $this->json(['ok' => false, 'error' => $e->getMessage()], 500);
         }
     }

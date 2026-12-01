@@ -1,3 +1,12 @@
+<?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : evaluation-success.php
+ * Description  : Confirmation page displayed after evaluation submission
+ * ====================================================================
+ */
+?>
 <style>
     .success-container { max-width: 500px; margin: 50px auto; background: #fff; padding: 40px; border-radius: 8px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,.1); }
     .success-icon { font-size: 60px; margin-bottom: 20px; }
@@ -11,5 +20,5 @@
     <div class="success-icon">🎉</div>
     <h2 class="success-title">ขอบคุณสำหรับการประเมิน</h2>
     <p class="success-desc">ระบบได้บันทึกผลการประเมินของท่านเรียบร้อยแล้ว</p>
-    <a href="<?= url('learn') ?>" class="success-btn">กลับหน้าหลัก</a>
+    <a href="<?= e(url('my-courses?role=learner')) ?>" class="success-btn">กลับหน้าหลักสูตรของฉัน</a>
 </div>

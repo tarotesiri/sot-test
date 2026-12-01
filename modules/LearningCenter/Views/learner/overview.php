@@ -1,7 +1,15 @@
-<?php /** @var array $batch, $topics, $counts, $syllabusItems, $gate, $overall, $hasCertificate */ ?>
-<?php /** @var string $startUrl */ ?>
-<?php /** @var bool $hasStarted */ ?>
 <?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : overview.php
+ * Description  : Course batch overview page with syllabus and progress
+ * ====================================================================
+ */
+
+/** @var array $batch, $topics, $counts, $syllabusItems, $gate, $overall, $hasCertificate */
+/** @var string $startUrl */
+/** @var bool $hasStarted */
 $summaryParts = [];
 if (!empty($counts['video'])) { $summaryParts[] = (int)$counts['video'] . ' วิดีโอ'; }
 if (!empty($counts['pdf']))   { $summaryParts[] = (int)$counts['pdf'] . ' เอกสารประกอบ'; }
@@ -19,6 +27,12 @@ $typeMeta = [
     'text'  => ['label' => 'เนื้อหา',       'bg' => '#f3f4f6', 'fg' => '#374151', 'border' => '#e5e7eb'],
 ];
 $canPlay = (bool)($gate['can_play'] ?? false);
+
+$certRelPath = ltrim(str_replace(['\\', '/'], DIRECTORY_SEPARATOR, (string)($batch['cert_template'] ?? '')), '\\/');
+$certFullPath = ($certRelPath !== '' && defined('BASE_PATH'))
+    ? BASE_PATH . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $certRelPath
+    : '';
+$showCertificateBanner = !empty($hasCertificate) && ($certRelPath !== '' && $certFullPath !== '' && is_file($certFullPath));
 ?>
 <style>
 .ov-wrap{max-width:1160px;margin:0 auto;padding:20px 24px 48px}
@@ -57,7 +71,7 @@ a.ov-item:hover{border-color:#93c5fd;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 </style>
 
 <div class="ov-wrap">
-  <?php if ($hasCertificate): ?>
+  <?php if ($showCertificateBanner): ?>
     <div class="ov-notice" id="certNotice">
       <span>ⓘ เมื่อเรียนจบทุกบทเรียนในคอร์สนี้ คุณจะได้รับ Certificate</span>
       <button type="button" class="ov-notice-close" onclick="document.getElementById('certNotice').style.display='none'" aria-label="ปิด">&times;</button>
@@ -67,7 +81,7 @@ a.ov-item:hover{border-color:#93c5fd;box-shadow:0 2px 8px rgba(0,0,0,.04)}
   <section class="ov-hero">
     <div class="ov-hero-top">
       <span class="ov-batch-pill"><?= e($batch['batch_no'] ?? '') ?><?= !empty($batch['date_text']) ? ' • ' . e($batch['date_text']) : '' ?></span>
-      <a href="<?= url('learn') ?>" class="ov-back-link">← กลับหน้ารวมคอร์ส</a>
+      <a href="<?= e(url('my-courses?role=learner')) ?>" class="ov-back-link">← กลับหน้าหลักสูตรของฉัน</a>
     </div>
     <h1><?= e($batch['course_title'] ?? '') ?></h1>
     <?php if (!empty($batch['duration_text']) || !empty($batch['location_text'])): ?>

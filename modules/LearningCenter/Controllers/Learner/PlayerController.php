@@ -1,4 +1,12 @@
 <?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : PlayerController.php
+ * Description  : Controls course/batch checks, overview, player, and flow
+ * ====================================================================
+ */
+
 declare(strict_types=1);
 
 namespace Modules\LearningCenter\Controllers\Learner;
@@ -22,24 +30,50 @@ final class PlayerController extends Controller
             header('Location: ' . url('auth/login')); exit;
         }
 
-        $gate = (new EnrollmentGate($this->db(), $this->app->settings()))->check($userId, $batchId);
-
         $batch = $this->db()->fetch(
-            'SELECT b.*, c.title AS course_title, c.type AS course_type, c.description AS course_description
+            'SELECT b.*, c.title AS course_title, c.type AS course_type, c.description AS course_description, c.slug AS course_slug, c.status AS course_status
              FROM {prefix}course_batches b
              JOIN {prefix}courses c ON c.id = b.course_id
              WHERE b.id = ? LIMIT 1',
             [$batchId]
         );
 
-        if (!$batch) { http_response_code(404); exit('Batch not found'); }
+        if (!$batch) {
+            return $this->renderStatusPage([
+                'course_title' => 'ไม่พบข้อมูลหลักสูตร',
+            ], 'not_found', []);
+        }
 
+        // 1. ตรวจสอบสถานะหลักสูตรหลักและรุ่นนั้นๆ
+        $courseStatus = strtolower(trim((string)($batch['course_status'] ?? 'open')));
+        $batchStatus  = strtolower(trim((string)($batch['status'] ?? 'open')));
+        if ($courseStatus !== 'open' || in_array($batchStatus, ['inactive', 'disabled', 'draft', 'closed', 'cancelled', '0', 'hidden'], true)) {
+            return $this->renderStatusPage($batch, 'inactive', []);
+        }
+
+        // 2-4. ตรวจสอบการสั่งซื้อ (not_enrolled) / การอนุมัติ (not_approved) / หมดอายุ (expired)
+        $gate = (new EnrollmentGate($this->db(), $this->app->settings()))->check($userId, $batchId);
+        $gateReason = (string)($gate['reason'] ?? '');
+
+        if (empty($gate['can_play'])) {
+            $statusReason = match ($gateReason) {
+                'not_enrolled'    => 'not_purchased',
+                'not_approved'    => 'pending_approval',
+                'expired'         => 'expired',
+                'batch_not_found' => 'not_found',
+                default           => 'not_purchased',
+            };
+
+            return $this->renderStatusPage($batch, $statusReason, [
+                'gate' => $gate,
+            ]);
+        }
+
+        // 5. ตรวจสอบว่ามีบทเรียนแล้วหรือยัง
         $topics = TopicsParser::parse($batch['topics_json']);
         if (empty($topics)) {
-            return $this->view('LearningCenter::learner/expired', [
-                'title'  => 'ยังไม่มีเนื้อหา',
-                'batch'  => $batch,
-                'reason' => 'no_content',
+            return $this->renderStatusPage($batch, 'no_content', [
+                'gate' => $gate,
             ]);
         }
 
@@ -47,16 +81,22 @@ final class PlayerController extends Controller
         $nonQuizCount = (int)($counts['video'] ?? 0) + (int)($counts['pdf'] ?? 0) + (int)($counts['text'] ?? 0);
         $quizCount    = (int)($counts['quiz'] ?? 0);
 
-        // เงื่อนไข Zoom Live / ไม่มีบทเรียน มีแต่แบบทดสอบ -> เด้งไปหน้า Exam ทันที
         if ($nonQuizCount === 0 && $quizCount > 0) {
             $firstQuizUid = '';
+            $firstQuizAttempts = 0;
             foreach ($topics as $topic) {
                 foreach ($topic['lessons'] ?? [] as $lesson) {
                     if (($lesson['mapped_type'] ?? '') === 'quiz' && !empty($lesson['uid'])) {
                         $firstQuizUid = (string)$lesson['uid'];
+                        $firstQuizAttempts = (int)($lesson['_config']['attempts'] ?? 0);
                         break 2;
                     }
                 }
+            }
+            if ($firstQuizAttempts <= 0) {
+                return $this->renderStatusPage($batch, 'waiting_open', [
+                    'gate' => $gate,
+                ]);
             }
             if ($firstQuizUid !== '') {
                 $examUrl = url('learn/exam/' . $batchId . '/' . $firstQuizUid);
@@ -68,7 +108,7 @@ final class PlayerController extends Controller
         $progressCalc = new ProgressCalculator($this->db());
         $progressMap  = $progressCalc->forBatch($userId, $batchId);
 
-        // 1. ตรวจสอบว่าเรียนจบทุกบทหรือยัง (รวมถึง Quiz) และตรวจว่ามีการเรียนไปบ้างแล้วหรือยัง
+        // คำนวณความคืบหน้ารวมทุกรายการในหลักสูตร (รวม quiz / แบบสอบถาม)
         $totalLessons = 0;
         $completedLessons = 0;
         $anyProgressFound = false;
@@ -90,29 +130,44 @@ final class PlayerController extends Controller
             }
         }
 
+        $overallWithQuiz = $totalLessons === 0 ? 0 : (int) round(($completedLessons / $totalLessons) * 100);
         $hasStarted = ($completedLessons > 0) || $anyProgressFound;
         $allLessonsDone = ($totalLessons > 0 && $completedLessons >= $totalLessons);
 
-        // 2. สร้าง Steps พื้นฐาน
+        $certRelPath = ltrim(str_replace(['\\', '/'], DIRECTORY_SEPARATOR, (string)($batch['cert_template'] ?? '')), '\\/');
+        $certFullPath = ($certRelPath !== '' && defined('BASE_PATH'))
+            ? BASE_PATH . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $certRelPath
+            : '';
+        $hasCertificate = ($certRelPath !== '' && $certFullPath !== '' && is_file($certFullPath));
+
         $steps = [];
         $syllabusItems = [];
         $itemNo = 0;
+        $prevLessonCompleted = true;
 
         foreach ($topics as $topic) {
             foreach ($topic['lessons'] as $lesson) {
                 $itemNo++;
                 $uid = (string)($lesson['uid'] ?? '');
-                $btnLabel = $lesson['mapped_type'] === 'quiz' ? 'ไปทำแบบทดสอบ' : 'บทถัดไป';
-                $itemUrl  = $lesson['mapped_type'] === 'quiz'
+                $isLessonDone = (($progressMap[$uid]['status'] ?? '') === 'completed');
+                $isQuizItem = (($lesson['mapped_type'] ?? '') === 'quiz');
+
+                // ล็อกแบบทดสอบหากบทเรียนก่อนหน้ายังไม่เสร็จ
+                $isQuizLocked = $isQuizItem && !$prevLessonCompleted;
+
+                $btnLabel = $isQuizItem ? 'ไปทำแบบทดสอบ' : 'บทถัดไป';
+                $itemUrl  = $isQuizItem
                     ? url('learn/exam/' . $batchId . '/' . $uid)
                     : url('learn/' . $batchId) . '?lesson=' . $uid;
 
                 $steps[] = [
-                    'type'      => $lesson['mapped_type'],
-                    'uid'       => $uid,
-                    'title'     => $lesson['title'],
-                    'url'       => $itemUrl,
-                    'btn_label' => $btnLabel,
+                    'type'         => $lesson['mapped_type'],
+                    'uid'          => $uid,
+                    'title'        => $lesson['title'],
+                    'url'          => $itemUrl,
+                    'btn_label'    => $btnLabel,
+                    'is_locked'    => $isQuizLocked,
+                    'is_completed' => $isLessonDone,
                 ];
 
                 $cfg = $lesson['_config'] ?? [];
@@ -123,15 +178,18 @@ final class PlayerController extends Controller
                     'uid'          => $uid,
                     'title'        => $lesson['title'],
                     'url'          => $itemUrl,
-                    'is_completed' => (($progressMap[$uid]['status'] ?? '') === 'completed'),
+                    'is_completed' => $isLessonDone,
+                    'is_locked'    => $isQuizLocked,
                     'duration_sec' => (int)($cfg['duration_sec'] ?? 0),
                     'questions_ct' => is_array($cfg['questions'] ?? null) ? count($cfg['questions']) : 0,
                 ];
+
+                $prevLessonCompleted = $isLessonDone;
             }
         }
 
         $targetUid = $firstIncompleteUid !== '' ? $firstIncompleteUid : ($steps[0]['uid'] ?? '');
-        $nextTargetUrl = url('learn/' . $batchId);
+        $nextTargetUrl = url('my-courses?role=learner');
         foreach ($steps as $st) {
             if ($st['uid'] === $targetUid) {
                 $nextTargetUrl = $st['url'];
@@ -142,13 +200,11 @@ final class PlayerController extends Controller
         $hasLessonParam = $this->request()->input('lesson') !== null && (string)$this->request()->input('lesson') !== '';
         $forceOverview  = ((string)($this->request()->input('overview') ?? '') === '1');
 
-        // หากมีการเรียนไปบ้างแล้วและเข้า /learn/{batchId} แบบไม่ระบุ ?lesson= และไม่ได้กดดู ?overview=1 ให้ไปบทต่อไปทันที
         if (!$hasLessonParam && !$forceOverview && $hasStarted && $nextTargetUrl !== '') {
             if (function_exists('redirect')) { redirect($nextTargetUrl); exit; }
             header('Location: ' . $nextTargetUrl); exit;
         }
 
-        // แสดงหน้า Overview เมื่อยังไม่เริ่มเรียน หรือเมื่อกดเมนู Overview (?overview=1)
         if (!$hasLessonParam && (!$hasStarted || $forceOverview)) {
             return $this->view('LearningCenter::learner/overview', [
                 'title'          => $batch['course_title'],
@@ -159,15 +215,14 @@ final class PlayerController extends Controller
                 'startUrl'       => $nextTargetUrl,
                 'hasStarted'     => $hasStarted,
                 'gate'           => $gate,
-                'overall'        => $progressCalc->overall($progressMap, $topics),
-                'hasCertificate' => !empty($batch['cert_template']),
+                'overall'        => $overallWithQuiz,
+                'hasCertificate' => $hasCertificate,
                 'progressMap'    => $progressMap,
                 'currentUid'     => '',
                 'isOverviewPage' => true,
             ]);
         }
 
-        // 3. ตรวจสอบ "แบบประเมินผล" (Evaluation)
         $evaluationStep = null;
         if (!empty($batch['evaluation_id'])) {
             $eval = $this->db()->fetch(
@@ -187,60 +242,52 @@ final class PlayerController extends Controller
             }
         }
 
-        // 4. ตรวจสอบ "ใบเซอร์" (Certificate)
         $certificateStep = null;
-        if (!empty($batch['cert_template'])) {
-            $certPath = BASE_PATH . '/public/uploads/' . str_replace('\\', '/', $batch['cert_template']);
-            if (is_file($certPath)) {
-                $certificateStep = [
-                    'type'      => 'certificate',
-                    'uid'       => 'certificate_' . $batch['id'],
-                    'title'     => 'พิมพ์ใบเซอร์',
-                    'url'       => url('certificate/' . $batch['id']),
-                    'btn_label' => 'พิมพ์ใบเซอร์',
-                    'is_locked' => !$allLessonsDone,
-                ];
-                $steps[] = $certificateStep;
-            }
+        if ($hasCertificate) {
+            $certificateStep = [
+                'type'      => 'certificate',
+                'uid'       => 'certificate_' . $batch['id'],
+                'title'     => 'พิมพ์ใบเซอร์',
+                'url'       => url('certificate/' . $batch['id']),
+                'btn_label' => 'พิมพ์ใบเซอร์',
+                'is_locked' => !$allLessonsDone,
+            ];
+            $steps[] = $certificateStep;
         }
 
-        // 5. หา Index ปัจจุบัน
         $currentUid = (string) ($this->request()->input('lesson') ?? '');
         if ($currentUid === '') {
             $currentUid = $steps[0]['uid'] ?? '';
         }
 
-        // หากยังไม่เริ่มเรียนและพยายามเข้าบทอื่นที่ไม่ใช่บทแรก ให้กลับไปหน้า Overview เพื่อบังคับกด "เริ่มเรียน"
         $firstStepUid = (string)($steps[0]['uid'] ?? '');
         if (!$hasStarted && $firstStepUid !== '' && $currentUid !== $firstStepUid) {
-            $overviewUrl = url('learn/' . $batchId);
+            $overviewUrl = url('my-courses?role=learner');
             if (function_exists('redirect')) { redirect($overviewUrl); exit; }
             header('Location: ' . $overviewUrl); exit;
         }
 
-        // กันการเข้าบทเรียนที่ยังไม่เรียนจบและไม่ใช่บทปัจจุบันที่ต้องเรียน
         $isCurrentCompleted = (($progressMap[$currentUid]['status'] ?? '') === 'completed');
         if (!$isCurrentCompleted && $currentUid !== $targetUid && $targetUid !== '') {
-            $redirectUrl = url('learn/' . $batchId) . '?lesson=' . $targetUid;
+            $redirectUrl = url('my-courses?role=learner');
             if (function_exists('redirect')) { redirect($redirectUrl); exit; }
             header('Location: ' . $redirectUrl); exit;
         }
 
-        // 6. ป้องกันการกดข้ามขั้นตอน (Backend Guard)
         $isTryingToSkip = false;
         foreach ($steps as $step) {
-            if ($step['uid'] === $currentUid && isset($step['is_locked']) && $step['is_locked']) {
+            if (($step['uid'] ?? '') === $currentUid && !empty($step['is_locked'])) {
                 $isTryingToSkip = true;
                 break;
             }
         }
 
-        if ($isTryingToSkip && $firstIncompleteUid !== '') {
+        if ($isTryingToSkip && $targetUid !== '') {
             if (function_exists('redirect')) {
-                \App\Core\Session::flash('error', '⚠️ กรุณาทำขั้นตอนก่อนหน้าให้เสร็จก่อนนะคะ');
-                redirect(url('learn/' . $batchId) . '?lesson=' . $firstIncompleteUid); exit;
+                \App\Core\Session::flash('error', '⚠️ กรุณาเรียนบทเรียนให้จบก่อนทำแบบทดสอบนะคะ');
+                redirect(url('my-courses?role=learner')); exit;
             }
-            header('Location: ' . url('learn/' . $batchId) . '?lesson=' . $firstIncompleteUid); exit;
+            header('Location: ' . url('my-courses?role=learner')); exit;
         }
 
         $currentIndex = -1;
@@ -295,9 +342,99 @@ final class PlayerController extends Controller
             'allLessonsDone'  => $allLessonsDone,
             'gate'            => $gate,
             'progressMap'     => $progressMap,
-            'overall'         => $progressCalc->overall($progressMap, $topics),
+            'overall'         => $overallWithQuiz,
             'token'           => $token,
             'minWatchPct'     => $minWatchPct,
         ]);
+    }
+
+    private function renderStatusPage(array $batch, string $reason, array $extra = []): string
+    {
+        $titleMap = [
+            'inactive'         => 'รุ่นเรียนยังไม่เปิดใช้งาน',
+            'not_purchased'    => 'ยังไม่ได้สั่งซื้อหลักสูตรนี้',
+            'pending_approval' => 'อยู่ระหว่างรอการอนุมัติ',
+            'expired'          => 'หมดอายุการเข้าถึงหลักสูตร',
+            'waiting_open'     => 'รอเวลาเปิดระบบ',
+            'no_content'       => 'ยังไม่มีเนื้อหาบทเรียน',
+            'not_found'        => 'ไม่พบข้อมูลหลักสูตร',
+        ];
+
+        $batchId = (int) ($batch['id'] ?? 0);
+        $userId  = (int) ($_SESSION['user_id'] ?? 0);
+        $sidebarData = [];
+
+        if ($batchId > 0 && $userId > 0 && !empty($batch['topics_json'])) {
+            $topics = TopicsParser::parse((string) $batch['topics_json']);
+            if (!empty($topics)) {
+                $gate = $extra['gate'] ?? (new EnrollmentGate($this->db(), $this->app->settings()))->check($userId, $batchId);
+                $progressMap = (new ProgressCalculator($this->db()))->forBatch($userId, $batchId);
+
+                $totalLessons = 0;
+                $completedLessons = 0;
+                foreach ($topics as $topic) {
+                    foreach ($topic['lessons'] ?? [] as $lesson) {
+                        $totalLessons++;
+                        if ((($progressMap[$lesson['uid'] ?? '']['status'] ?? '') === 'completed')) {
+                            $completedLessons++;
+                        }
+                    }
+                }
+                $overall = $totalLessons === 0 ? 0 : (int) round(($completedLessons / $totalLessons) * 100);
+                $allLessonsDone = ($totalLessons > 0 && $completedLessons >= $totalLessons);
+
+                $evaluationStep = null;
+                if (!empty($batch['evaluation_id'])) {
+                    $eval = $this->db()->fetch(
+                        'SELECT id FROM {prefix}evaluations WHERE id = ? AND is_active = 1 LIMIT 1',
+                        [$batch['evaluation_id']]
+                    );
+                    if ($eval) {
+                        $evaluationStep = [
+                            'uid'       => 'evaluation_' . $eval['id'],
+                            'title'     => 'แบบประเมินผล',
+                            'url'       => url('learn/evaluation/' . $eval['id']) . '?batch_id=' . $batchId,
+                            'is_locked' => !$allLessonsDone,
+                        ];
+                    }
+                }
+
+                $certRelPath = ltrim(str_replace(['\\', '/'], DIRECTORY_SEPARATOR, (string) ($batch['cert_template'] ?? '')), '\\/');
+                $certFullPath = ($certRelPath !== '' && defined('BASE_PATH'))
+                    ? BASE_PATH . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $certRelPath
+                    : '';
+                $hasCertificate = ($certRelPath !== '' && $certFullPath !== '' && is_file($certFullPath));
+
+                $certificateStep = null;
+                if ($hasCertificate) {
+                    $certificateStep = [
+                        'uid'       => 'certificate_' . $batchId,
+                        'title'     => 'พิมพ์ใบเซอร์',
+                        'url'       => url('certificate/' . $batchId),
+                        'is_locked' => !$allLessonsDone,
+                    ];
+                }
+
+                $sidebarData = [
+                    'topics'          => $topics,
+                    'gate'            => $gate,
+                    'progressMap'     => $progressMap,
+                    'overall'         => $overall,
+                    'evaluationStep'  => $evaluationStep,
+                    'certificateStep' => $certificateStep,
+                    'allLessonsDone'  => $allLessonsDone,
+                    'currentUid'      => (string) ($extra['currentUid'] ?? ''),
+                    'isOverviewPage'  => false,
+                ];
+            }
+        }
+
+        $data = array_merge($sidebarData, [
+            'title'  => $batch['course_title'] ?? ($titleMap[$reason] ?? 'สถานะการเข้าเรียน'),
+            'batch'  => $batch,
+            'reason' => $reason,
+        ], $extra);
+
+        return $this->view('LearningCenter::learner/expired', $data);
     }
 }

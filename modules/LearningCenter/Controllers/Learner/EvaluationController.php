@@ -1,4 +1,12 @@
 <?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : EvaluationController.php
+ * Description  : Displays and submits learner course evaluation forms
+ * ====================================================================
+ */
+
 declare(strict_types=1);
 
 namespace Modules\LearningCenter\Controllers\Learner;
@@ -140,7 +148,7 @@ final class EvaluationController extends Controller
             'submitted_at'        => date('Y-m-d H:i:s')
         ]);
 
-        $this->json(['ok' => true, 'redirect' => url('learn/evaluation/' . $evaluationId . '/success?batch_id=' . $batchId)]);
+        $this->json(['ok' => true, 'redirect' => url('my-courses?role=learner')]);
     }
 
     public function success(string $id): string

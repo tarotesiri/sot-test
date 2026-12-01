@@ -1,3 +1,12 @@
+<?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : exam-play.php
+ * Description  : Interactive learner quiz taking view with timer and submit
+ * ====================================================================
+ */
+?>
 <!DOCTYPE html>
 <html lang="th">
 <head>

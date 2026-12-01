@@ -1,4 +1,32 @@
-<?php /** @var array $batch, $topics, $current, $prevStep, $nextStep, $evaluationStep, $certificateStep, $allLessonsDone, $progressMap, $gate, $overall, $token, $currentUid, $minWatchPct */ ?>
+<?php
+/**
+ * ====================================================================
+ * Project Name : SIAM Online Training
+ * File Name    : player.php
+ * Description  : Course lesson player view with left navigation sidebar
+ * ====================================================================
+ */
+
+/** @var array $batch, $topics, $current, $prevStep, $nextStep, $evaluationStep, $certificateStep, $allLessonsDone, $progressMap, $gate, $overall, $token, $currentUid, $minWatchPct */
+
+$batchLabel = trim((string)($batch['batch_no'] ?? ''));
+$dateText   = trim((string)($batch['date_text'] ?? ''));
+$batchTitleLine = trim($batchLabel . ($dateText !== '' ? ' ' . $dateText : ''));
+
+$nonQuizItems = 0;
+$quizItems    = 0;
+foreach (($topics ?? []) as $t) {
+    foreach (($t['lessons'] ?? []) as $les) {
+        if (($les['mapped_type'] ?? '') === 'quiz') {
+            $quizItems++;
+        } else {
+            $nonQuizItems++;
+        }
+    }
+}
+$isQuizOnlyCourse = ($quizItems > 0 && $nonQuizItems === 0);
+$hasSingleTopic   = (is_array($topics ?? null) && count($topics) === 1);
+?>
 <style>
 .lms-player{display:grid;grid-template-columns:320px 1fr;gap:0;min-height:calc(100vh - 80px);background:#f8fafb}
 .lms-sidebar{background:#fff;border-right:1px solid #e5e7eb;overflow-y:auto;max-height:calc(100vh - 80px);display:flex;flex-direction:column}
@@ -7,7 +35,7 @@
 .btn-back:hover{color:#0a7f3f}
 .lms-overview-bar{padding:8px 16px;border-bottom:1px solid #e5e7eb;background:#fcfdfd}
 .lms-overview-link{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;color:#374151;text-decoration:none;font-size:14px;font-weight:600;transition:background .15s,color .15s}
-.lms-overview-link:hover{background:#e7f6ec;color:#0a7f3f}
+.lms-overview-link:hover,.lms-overview-link.active{background:#e7f6ec;color:#0a7f3f}
 .lms-topic{padding:12px 16px;border-bottom:1px solid #f0f2f5}
 .lms-topic h4{margin:0 0 8px;font-size:14px;color:#0a7f3f;font-weight:600}
 .lms-topic ul{list-style:none;padding:0;margin:0}
@@ -43,9 +71,13 @@ video{width:100%;max-height:calc(100vh - 350px);background:#000;border-radius:8p
 <div class="lms-player">
   <aside class="lms-sidebar">
     <div class="lms-sidebar-header">
-      <a href="<?= url('learn') ?>" class="btn-back">← กลับหน้าหลัก</a>
+      <a href="<?= e(url('my-courses?role=learner')) ?>" class="btn-back">← กลับหน้าหลักสูตรของฉัน</a>
       <h4 style="margin:0 0 4px;color:#0a7f3f;"><?= e($batch['course_title']) ?></h4>
-      <small style="color:#6b7280;display:block;margin-bottom:12px;"><?= e($batch['batch_no'] ?? '') ?></small>
+      <?php if ($batchTitleLine !== ''): ?>
+        <small style="color:#6b7280;display:block;margin-bottom:12px;"><?= e($batchTitleLine) ?></small>
+      <?php else: ?>
+        <div style="margin-bottom:12px;"></div>
+      <?php endif; ?>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px;color:#4b5563;">
         <span>ความคืบหน้า</span>
         <strong><?= (int)$overall ?>%</strong>
@@ -56,33 +88,58 @@ video{width:100%;max-height:calc(100vh - 350px);background:#000;border-radius:8p
       <?php endif; ?>
     </div>
 
-    <div class="lms-overview-bar">
-      <a href="<?= url('learn/' . (int)$batch['id']) . '?overview=1' ?>" class="lms-overview-link">
-        <span>🏠</span>
-        <span>Overview</span>
-      </a>
-    </div>
+    <?php if (!$isQuizOnlyCourse): ?>
+      <div class="lms-overview-bar">
+        <a href="<?= url('learn/' . (int)$batch['id']) . '?overview=1' ?>" class="lms-overview-link">
+          <span>🏠</span>
+          <span>Overview</span>
+        </a>
+      </div>
+    <?php endif; ?>
 
-    <?php foreach ($topics as $topic): ?>
+    <?php
+    $prevDoneForLesson = true;
+    foreach ($topics as $topic):
+    ?>
       <div class="lms-topic">
-        <h4><?= e($topic['title'] ?? '') ?></h4>
+        <?php if (!$hasSingleTopic && !empty($topic['title'])): ?>
+          <h4><?= e($topic['title']) ?></h4>
+        <?php endif; ?>
         <ul>
-          <?php foreach ($topic['lessons'] as $l): $uid = $l['uid']; $st = $progressMap[$uid]['status'] ?? ''; ?>
-            <li class="<?= $uid === $currentUid ? 'active' : '' ?>">
-              <a href="<?= url('learn/' . (int)$batch['id']) ?>?lesson=<?= e($uid) ?>">
-                <span><?= ['video'=>'▶','pdf'=>'📄','quiz'=>'📝','text'=>'📖'][$l['mapped_type']] ?? '•' ?></span>
-                <span><?= e($l['title']) ?></span>
-                <?php if ($st === 'completed'): ?><span class="check">✓</span><?php endif; ?>
-              </a>
+          <?php foreach ($topic['lessons'] as $l):
+            $uid = (string)($l['uid'] ?? '');
+            $st = $progressMap[$uid]['status'] ?? '';
+            $isDone = ($st === 'completed');
+            $isQuiz = (($l['mapped_type'] ?? '') === 'quiz');
+            $isQuizLocked = $isQuiz && !$prevDoneForLesson;
+            $lessonHref = $isQuiz
+                ? url('learn/exam/' . (int)$batch['id'] . '/' . rawurlencode($uid))
+                : url('learn/' . (int)$batch['id']) . '?lesson=' . rawurlencode($uid);
+          ?>
+            <li class="<?= $uid === $currentUid ? 'active' : '' ?> <?= $isQuizLocked ? 'locked' : '' ?>">
+              <?php if ($isQuizLocked): ?>
+                <a href="javascript:void(0);" onclick="alert('⚠️ กรุณาเรียนบทเรียนให้จบก่อนทำแบบทดสอบนะคะ');">
+                  <span>📝</span>
+                  <span><?= e($l['title']) ?></span>
+                  <span class="lock">🔒</span>
+                </a>
+              <?php else: ?>
+                <a href="<?= $lessonHref ?>">
+                  <span><?= ['video'=>'▶','pdf'=>'📄','quiz'=>'📝','text'=>'📖'][$l['mapped_type']] ?? '•' ?></span>
+                  <span><?= e($l['title']) ?></span>
+                  <?php if ($isDone): ?><span class="check">✓</span><?php endif; ?>
+                </a>
+              <?php endif; ?>
             </li>
-          <?php endforeach; ?>
+          <?php
+            $prevDoneForLesson = $isDone;
+          endforeach; ?>
         </ul>
       </div>
     <?php endforeach; ?>
 
     <?php if ($evaluationStep || $certificateStep): ?>
     <div class="lms-topic" style="background:#f9fafb;border-top:2px solid #e5e7eb;">
-      <h4>ขั้นตอนสุดท้าย</h4>
       <ul>
         <?php if ($evaluationStep): ?>
           <li class="<?= $currentUid === $evaluationStep['uid'] ? 'active' : '' ?> <?= $evaluationStep['is_locked'] ? 'locked' : '' ?>">
@@ -152,7 +209,7 @@ video{width:100%;max-height:calc(100vh - 350px);background:#000;border-radius:8p
       <div class="lms-teaser">
         <h2>📝 <?= e($current['title']) ?></h2>
         <p style="color:#6b7280;margin-bottom:20px;">แบบทดสอบนี้มี <?= count($current['_config']['questions'] ?? []) ?> ข้อ (เกณฑ์ผ่าน <?= $current['_config']['pass_grade'] ?? 70 ?>%)</p>
-        <a href="<?= url('learn/exam/' . (int)$batch['id'] . '/' . $current['uid']) ?>" class="btn-confirm" style="text-decoration:none;background:#0a7f3f;">เริ่มทำข้อสอบ</a>
+        <a href="<?= url('learn/exam/' . (int)$batch['id'] . '/' . rawurlencode($current['uid'])) ?>" class="btn-confirm" style="text-decoration:none;background:#0a7f3f;">เริ่มทำข้อสอบ</a>
       </div>
       <?php else: ?>
          <div class="lms-teaser">
@@ -177,14 +234,14 @@ video{width:100%;max-height:calc(100vh - 350px);background:#000;border-radius:8p
         </button>
       <?php endif; ?>
 
-      <?php if ($nextStep && (isset($nextStep['is_locked']) && $nextStep['is_locked'])): ?>
-        <span class="btn-nav btn-nav-next disabled" style="background:#f3f4f6;color:#9ca3af;border-color:#e5e7eb;">🔒 ต้องเรียนให้จบก่อนนะคะ</span>
+      <?php if ($nextStep && !empty($nextStep['is_locked'])): ?>
+        <span class="btn-nav btn-nav-next disabled" style="background:#f3f4f6;color:#9ca3af;border-color:#e5e7eb;">🔒 เรียนให้จบก่อนทำแบบทดสอบ</span>
       <?php elseif ($nextStep): ?>
         <a href="<?= $nextStep['url'] ?>" class="btn-nav <?= $nextStep['type'] === 'certificate' ? 'btn-nav-finish' : 'btn-nav-next' ?>">
           <?= e($nextStep['btn_label']) ?> →
         </a>
       <?php else: ?>
-        <a href="<?= url('learn') ?>" class="btn-nav btn-nav-finish">จบหลักสูตร / กลับหน้าหลัก</a>
+        <a href="<?= e(url('my-courses?role=learner')) ?>" class="btn-nav btn-nav-finish">จบหลักสูตร / กลับหน้าหลักสูตรของฉัน</a>
       <?php endif; ?>
     </div>
     <?php endif; ?>
