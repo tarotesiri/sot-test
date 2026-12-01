@@ -53,7 +53,6 @@ $defaultStatusLabels = [
                         <h3 style="margin:0;font-weight:700;color:#212529;">คำสั่งซื้อของฉัน</h3>
                         <div style="font-size:0.85rem;color:#6c757d;margin-top:4px;">คลิกที่ <strong>เลขที่คำสั่งซื้อ</strong> เพื่อดูหลักสูตรที่สั่งซื้อ และคลิกที่ <strong>หลักสูตร</strong> เพื่อดูรายชื่อผู้เข้าอบรม</div>
                     </div>
-                    <a href="<?= e(url('cart')) ?>" style="display:inline-block;padding:8px 14px;border-radius:6px;background:#0d6efd;color:#fff;text-decoration:none;font-size:0.875rem;font-weight:500;">สั่งซื้ออบรมเพิ่ม</a>
                 </div>
 
                 <?php if (empty($orders)): ?>

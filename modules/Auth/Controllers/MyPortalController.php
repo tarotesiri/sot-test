@@ -5,7 +5,7 @@
  * File Name    : MyPortalController.php
  * Module       : Auth Portal (My Orders, My Courses & Documents)
  * Description  : จัดการหน้า "คำสั่งซื้อของฉัน" (ดูได้ทุกสถานะแม้ยังไม่อนุมัติ)
- *                หน้า "คอร์สของฉัน" (เฉพาะ Order/รุ่น ที่อนุมัติแล้ว)
+ *                หน้า "คอร์สของฉัน" (เฉพาะ Order/รุ่น ที่อนุมัติแล้ว + การ์ดเข้าเรียน)
  *                ดาวน์โหลดใบเสนอราคา (QUO) / ใบแจ้งค่าบริการ (IVE)
  *                และหน้าแก้ไขข้อมูลส่วนตัว / ข้อมูลบริษัท / Popup รายชื่อผู้เรียน
  *                (แก้ชื่อและตำแหน่งได้เฉพาะผู้เข้าอบรมคนอื่นที่ยังไม่มี user เข้าระบบ
@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace Modules\Auth\Controllers;
 
+use App\Core\App;
 use App\Core\Controller;
 use PDO;
 use ReflectionObject;
@@ -154,6 +155,556 @@ class MyPortalController extends Controller
 
         $cache[$tableName] = $columns;
         return $columns;
+    }
+
+    private function renderView(string $viewName, array $data = []): string
+    {
+        if (method_exists($this, 'view')) {
+            return (string)$this->view($viewName, $data);
+        }
+
+        if (function_exists('view')) {
+            return (string)view($viewName, $data);
+        }
+
+        return '';
+    }
+
+    /**
+     * แปลง path รูปโบรชัวร์ให้ชี้ไปยัง public/uploads โดยอาศัย helper url() ของระบบ
+     * รองรับทั้งการเปลี่ยนชื่อโฟลเดอร์ (เช่น SSOOTT, SOT-TEST) และการย้ายขึ้นโดเมนจริง
+     */
+    private function resolveBrochureImageUrl(string $rawPath): string
+    {
+        $trimmed = trim($rawPath);
+        if ($trimmed === '') {
+            return '';
+        }
+
+        // รองรับกรณีค่าเป็น JSON เช่น ["courses/brochures/xxx.jpg"] หรือ {"url":"..."}
+        if ($trimmed[0] === '[' || $trimmed[0] === '{') {
+            $decoded = json_decode($trimmed, true);
+            if (is_array($decoded)) {
+                foreach (['url', 'path', 'file', 'image', 'brochure', 0] as $k) {
+                    if (!empty($decoded[$k]) && is_string($decoded[$k])) {
+                        $trimmed = trim($decoded[$k]);
+                        break;
+                    }
+                }
+            }
+        }
+
+        $trimmed = trim($trimmed);
+        if ($trimmed === '') {
+            return '';
+        }
+
+        // หากเป็นลิงก์เต็มอยู่แล้ว ให้ใช้ทันที
+        if (preg_match('#^(https?://|data:image/)#i', $trimmed)) {
+            return $trimmed;
+        }
+
+        // ล้าง ../ และแปลง \ เป็น / แล้วตัด / ต้นทางออก
+        $clean = ltrim(str_replace(['..', '\\'], ['', '/'], $trimmed), '/');
+        if ($clean === '') {
+            return '';
+        }
+
+        // ตัด prefix ที่อาจซ้ำออกให้เหลือ path ภายใน uploads/ เช่น courses/brochures/20261201-0a30545409dd.jpg
+        $relUpload = $clean;
+        foreach (['public/uploads/', 'public/', 'storage/uploads/', 'uploads/'] as $pfx) {
+            if (str_starts_with($relUpload, $pfx)) {
+                $relUpload = substr($relUpload, strlen($pfx));
+                break;
+            }
+        }
+        $relUpload = ltrim($relUpload, '/');
+        if ($relUpload === '') {
+            return '';
+        }
+
+        return url('public/uploads/' . $relUpload);
+    }
+
+    /**
+     * แปลง topics_json เป็นรายการบทเรียนแบบแบน เพื่อนับจำนวนและตรวจสอบแบบทดสอบให้ตรงกับ MyLearningController
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function flattenTopicsLessons($topicsJson): array
+    {
+        if (!is_string($topicsJson) || trim($topicsJson) === '' || trim($topicsJson) === 'null') {
+            return [];
+        }
+
+        $decoded = json_decode($topicsJson, true);
+        if (!is_array($decoded)) {
+            return [];
+        }
+
+        $flat = [];
+        foreach ($decoded as $topic) {
+            if (!is_array($topic)) {
+                continue;
+            }
+            $topicTitle = (string)($topic['title'] ?? '');
+            $lessons = $topic['lessons'] ?? $topic['items'] ?? [];
+            if (!is_array($lessons)) {
+                continue;
+            }
+            foreach ($lessons as $li => $les) {
+                if (!is_array($les)) {
+                    continue;
+                }
+
+                $descConfig = [];
+                $descRaw = $les['description'] ?? '';
+                if (is_string($descRaw) && $descRaw !== '' && ($descRaw[0] === '{' || $descRaw[0] === '[')) {
+                    $tmpDesc = json_decode($descRaw, true);
+                    if (is_array($tmpDesc)) {
+                        $descConfig = $tmpDesc;
+                    }
+                } elseif (is_array($descRaw)) {
+                    $descConfig = $descRaw;
+                }
+
+                $config = [];
+                if (is_array($les['_config'] ?? null)) {
+                    $config = array_merge($descConfig, $les['_config']);
+                } elseif (is_array($les['config'] ?? null)) {
+                    $config = array_merge($descConfig, $les['config']);
+                } else {
+                    $config = $descConfig;
+                }
+
+                $uid = trim((string)($les['uid'] ?? $les['id'] ?? ''));
+                if ($uid === '') {
+                    $uniqueKey = $config['file_path'] ?? ($topicTitle . (string)($les['title'] ?? '') . $li);
+                    $uid = md5((string)$uniqueKey);
+                }
+
+                $rawType = trim((string)($les['type'] ?? $les['mapped_type'] ?? ''));
+                $mappedType = match ($rawType) {
+                    'video_mp4', 'video', 'vdo', 'mp4'      => 'video',
+                    'document_pdf', 'pdf', 'doc', 'document' => 'pdf',
+                    'quiz', 'exam', 'test'                  => 'quiz',
+                    'lesson', 'text'                        => 'text',
+                    default => $rawType !== '' ? strtolower($rawType) : 'unknown',
+                };
+
+                $attemptsLimit = 0;
+                if (array_key_exists('attempts', $config)) {
+                    $attemptsLimit = (int)$config['attempts'];
+                } elseif (array_key_exists('attempts', $les)) {
+                    $attemptsLimit = (int)$les['attempts'];
+                }
+
+                $flat[] = [
+                    'uid'            => $uid,
+                    'title'          => (string)($les['title'] ?? ''),
+                    'mapped_type'    => $mappedType,
+                    'attempts_limit' => $attemptsLimit,
+                ];
+            }
+        }
+
+        return $flat;
+    }
+
+    /**
+     * ตรวจสอบว่าผู้ใช้ส่งแบบประเมินของรุ่นเรียนนี้แล้วหรือยัง (ตรงกับ MyLearningController)
+     */
+    private function hasSubmittedEvaluationPortal(PDO $pdo, int $userId, int $batchId, int $evaluationId): bool
+    {
+        if ($userId <= 0 || $batchId <= 0 || $evaluationId <= 0) {
+            return false;
+        }
+
+        $candidates = ['evaluation_submissions', 'evaluation_responses', 'evaluation_results'];
+        foreach ($candidates as $baseTable) {
+            $cols = $this->getTableColumns($pdo, $baseTable);
+            if (empty($cols) || !isset($cols['user_id'], $cols['batch_id'], $cols['evaluation_id'])) {
+                continue;
+            }
+            $tbl = $this->table($pdo, $baseTable);
+            try {
+                $stmt = $pdo->prepare("
+                    SELECT COUNT(*)
+                    FROM `{$tbl}`
+                    WHERE `user_id` = :uid AND `batch_id` = :bid AND `evaluation_id` = :eid
+                ");
+                $stmt->execute([
+                    ':uid' => $userId,
+                    ':bid' => $batchId,
+                    ':eid' => $evaluationId,
+                ]);
+                if ((int)$stmt->fetchColumn() > 0) {
+                    return true;
+                }
+            } catch (Throwable $e) {
+                // ลองตารางถัดไป
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * สร้างรายการการ์ดการเรียนรู้จากรายการหลักสูตรฝั่งผู้เรียนที่ได้รับอนุมัติแล้ว
+     * ให้คำนวณสถานะและปุ่มตรงกับ MyLearningController พร้อมแนบรูปโบรชัวร์และเวลาอบรม
+     *
+     * @param array<int, array<string, mixed>> $learnerCourses
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildLearningItems(PDO $pdo, int $userId, array $learnerCourses): array
+    {
+        if (empty($learnerCourses) || $userId <= 0) {
+            return [];
+        }
+
+        $batchIds = [];
+        foreach ($learnerCourses as $row) {
+            $bId = (int)($row['batch_id'] ?? 0);
+            if ($bId > 0) {
+                $batchIds[$bId] = $bId;
+            }
+        }
+
+        if (empty($batchIds)) {
+            return [];
+        }
+
+        $tBatches   = $this->table($pdo, 'course_batches');
+        $tCourses   = $this->table($pdo, 'courses');
+        $courseCols = $this->getTableColumns($pdo, 'courses');
+        $batchCols  = $this->getTableColumns($pdo, 'course_batches');
+
+        $brochureCandidates = [
+            'brochure_image',
+            'brochure_url',
+            'brochure_file',
+            'brochure_path',
+            'brochure',
+            'cover_image',
+            'thumbnail',
+            'image',
+        ];
+
+        $batchSelect = ["b.*"];
+        if (!empty($batchCols)) {
+            $batchBrochureCols = array_values(array_filter(
+                $brochureCandidates,
+                static fn(string $col): bool => isset($batchCols[$col])
+            ));
+            if (!empty($batchBrochureCols)) {
+                $batchSelect[] = "COALESCE(" . implode(', ', array_map(static fn(string $col): string => "NULLIF(TRIM(b.`{$col}`), '')", $batchBrochureCols)) . ") AS `batch_brochure_raw`";
+            }
+        }
+
+        if (!empty($courseCols)) {
+            $titleCandidates = array_values(array_filter(
+                ['title', 'course_title', 'name', 'course_name'],
+                static fn(string $col): bool => isset($courseCols[$col])
+            ));
+            if (!empty($titleCandidates)) {
+                $batchSelect[] = "COALESCE(" . implode(', ', array_map(static fn(string $col): string => "NULLIF(TRIM(c.`{$col}`), '')", $titleCandidates)) . ") AS `course_title_join`";
+            }
+            if (isset($courseCols['status'])) {
+                $batchSelect[] = "c.`status` AS `course_status`";
+            }
+            if (isset($courseCols['type'])) {
+                $batchSelect[] = "c.`type` AS `course_type`";
+            }
+
+            $courseBrochureCols = array_values(array_filter(
+                $brochureCandidates,
+                static fn(string $col): bool => isset($courseCols[$col])
+            ));
+            if (!empty($courseBrochureCols)) {
+                $batchSelect[] = "COALESCE(" . implode(', ', array_map(static fn(string $col): string => "NULLIF(TRIM(c.`{$col}`), '')", $courseBrochureCols)) . ") AS `course_brochure_raw`";
+            }
+        }
+
+        $placeholders = implode(',', array_fill(0, count($batchIds), '?'));
+        $joinCourseSql = !empty($courseCols) ? "LEFT JOIN `{$tCourses}` c ON c.`id` = b.`course_id`" : '';
+        $stmtBatch = $pdo->prepare("
+            SELECT " . implode(', ', $batchSelect) . "
+            FROM `{$tBatches}` b
+            {$joinCourseSql}
+            WHERE b.`id` IN ({$placeholders})
+        ");
+        $stmtBatch->execute(array_values($batchIds));
+        $batchRows = $stmtBatch->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+        $batchesById = [];
+        foreach ($batchRows as $bRow) {
+            $batchesById[(int)$bRow['id']] = $bRow;
+        }
+
+        $accessDays = 15;
+        try {
+            $appInstance = App::instance();
+            if (method_exists($appInstance, 'settings') && $appInstance->settings() !== null) {
+                $accessDays = (int)$appInstance->settings()->get('lms.video_access_days', 15);
+            }
+        } catch (Throwable $e) {
+            $accessDays = 15;
+        }
+
+        // โหลด progress หากมีตาราง lms_progress
+        $progressByBatch = [];
+        $progressCols = $this->getTableColumns($pdo, 'lms_progress');
+        if (!empty($progressCols)) {
+            $tProgress = $this->table($pdo, 'lms_progress');
+            $stmtProg = $pdo->prepare("
+                SELECT `batch_id`, `lesson_uid`, `status`, `progress_percent`
+                FROM `{$tProgress}`
+                WHERE `user_id` = ? AND `batch_id` IN ({$placeholders})
+            ");
+            $stmtProg->execute(array_merge([$userId], array_values($batchIds)));
+            foreach ($stmtProg->fetchAll(PDO::FETCH_ASSOC) ?: [] as $pRow) {
+                $bId = (int)($pRow['batch_id'] ?? 0);
+                $uId = (string)($pRow['lesson_uid'] ?? '');
+                if ($bId > 0 && $uId !== '') {
+                    $progressByBatch[$bId][$uId] = $pRow;
+                }
+            }
+        }
+
+        // โหลดประวัติการสอบหากมีตาราง exam_attempts
+        $attemptsByBatchUid = [];
+        $attemptCols = $this->getTableColumns($pdo, 'exam_attempts');
+        if (!empty($attemptCols)) {
+            $tAttempts = $this->table($pdo, 'exam_attempts');
+            $stmtAtt = $pdo->prepare("
+                SELECT `batch_id`, `lesson_uid`, COUNT(*) AS attempt_cnt, SUM(CASE WHEN COALESCE(`is_passed`, 0) = 1 THEN 1 ELSE 0 END) AS passed_cnt
+                FROM `{$tAttempts}`
+                WHERE `user_id` = ? AND `batch_id` IN ({$placeholders})
+                GROUP BY `batch_id`, `lesson_uid`
+            ");
+            $stmtAtt->execute(array_merge([$userId], array_values($batchIds)));
+            foreach ($stmtAtt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $aRow) {
+                $bId = (int)($aRow['batch_id'] ?? 0);
+                $uId = (string)($aRow['lesson_uid'] ?? '');
+                if ($bId > 0 && $uId !== '') {
+                    $attemptsByBatchUid[$bId][$uId] = [
+                        'count'  => (int)($aRow['attempt_cnt'] ?? 0),
+                        'passed' => (int)($aRow['passed_cnt'] ?? 0),
+                    ];
+                }
+            }
+        }
+
+        $items = [];
+        $seenBatches = [];
+
+        foreach ($learnerCourses as $row) {
+            $bId = (int)($row['batch_id'] ?? 0);
+            if ($bId <= 0 || isset($seenBatches[$bId])) {
+                continue;
+            }
+            $seenBatches[$bId] = true;
+
+            $bInfo = $batchesById[$bId] ?? [];
+            $courseTitle = trim((string)($bInfo['course_title_join'] ?? $bInfo['course_title'] ?? $row['course_title'] ?? ''));
+            if ($courseTitle === '') {
+                $courseTitle = 'หลักสูตร #' . (int)($row['course_id'] ?? 0);
+            }
+
+            $batchNo = trim((string)($bInfo['batch_no'] ?? $bInfo['batch_code'] ?? $bInfo['code'] ?? $row['batch_code'] ?? ''));
+            $dateText = trim((string)($bInfo['date_text'] ?? $bInfo['start_date'] ?? $row['batch_date_text'] ?? ''));
+
+            $timeText = trim((string)(
+                $bInfo['time_text']
+                ?? $bInfo['training_time']
+                ?? $bInfo['session_time']
+                ?? $row['batch_time_text']
+                ?? ''
+            ));
+            if ($timeText === '') {
+                $stTime = trim((string)($bInfo['start_time'] ?? ''));
+                $enTime = trim((string)($bInfo['end_time'] ?? ''));
+                if ($stTime !== '' && $enTime !== '') {
+                    $timeText = substr($stTime, 0, 5) . ' - ' . substr($enTime, 0, 5) . ' น.';
+                } elseif ($stTime !== '') {
+                    $timeText = substr($stTime, 0, 5) . ' น.';
+                }
+            }
+
+            $rawBrochure = trim((string)(
+                $bInfo['batch_brochure_raw']
+                ?? $bInfo['course_brochure_raw']
+                ?? $row['brochure_image']
+                ?? $row['brochure_url']
+                ?? $row['brochure']
+                ?? ''
+            ));
+            $brochureUrl = $this->resolveBrochureImageUrl($rawBrochure);
+
+            // 1) ตรวจสอบสถานะหลักสูตรหลักก่อน (ต้องเป็น open เท่านั้น) แล้วค่อยดูสถานะรุ่น (ตรงกับ MyLearningController)
+            $courseStatus = strtolower(trim((string)($bInfo['course_status'] ?? 'open')));
+            $batchStatus  = strtolower(trim((string)($bInfo['status'] ?? 'open')));
+            $courseClosed = ($courseStatus !== 'open');
+            $batchClosed  = in_array($batchStatus, ['draft', 'closed', 'cancelled'], true);
+
+            // 2) นับรายการทั้งหมดและคำนวณความคืบหน้า
+            $flatLessons    = $this->flattenTopicsLessons($bInfo['topics_json'] ?? '');
+            $totalItems     = count($flatLessons);
+            $completedItems = 0;
+            $nonQuizCount   = 0;
+            $quizLessons    = [];
+            $progMap        = $progressByBatch[$bId] ?? [];
+
+            foreach ($flatLessons as $les) {
+                $uId    = (string)$les['uid'];
+                $pRow   = $progMap[$uId] ?? null;
+                $isDone = ($uId !== '' && $pRow !== null && strtolower((string)($pRow['status'] ?? '')) === 'completed');
+
+                if ($les['mapped_type'] === 'quiz') {
+                    $quizLessons[] = [
+                        'uid'      => $uId,
+                        'attempts' => (int)($les['attempts_limit'] ?? 0),
+                        'done'     => $isDone,
+                    ];
+                } else {
+                    $nonQuizCount++;
+                }
+
+                if ($isDone) {
+                    $completedItems++;
+                }
+            }
+
+            $overallPercent = $totalItems === 0
+                ? 0
+                : (int)round(($completedItems / $totalItems) * 100);
+            $allItemsDone = ($totalItems > 0 && $completedItems >= $totalItems);
+
+            // 3) กรณีมีเฉพาะแบบทดสอบ และตั้งจำนวนครั้งทำซ้ำไว้เป็น 0
+            $isQuizOnly = ($nonQuizCount === 0 && count($quizLessons) > 0);
+            $isExamClosedByZeroAttempt = false;
+            if ($isQuizOnly) {
+                $anyOpenQuiz = false;
+                foreach ($quizLessons as $q) {
+                    if ((int)$q['attempts'] > 0) {
+                        $anyOpenQuiz = true;
+                        break;
+                    }
+                }
+                if (!$anyOpenQuiz) {
+                    $isExamClosedByZeroAttempt = true;
+                }
+            }
+
+            // 4) ตรวจสอบวันหมดอายุ (สำหรับคอร์สที่ไม่ใช่ live_online)
+            $isExpired = false;
+            $courseType = (string)($bInfo['course_type'] ?? $row['course_type'] ?? '');
+            $approvedAt = (string)($row['batch_approved_at'] ?? '');
+            if ($courseType !== 'live_online' && $approvedAt !== '') {
+                $approvedTs = strtotime($approvedAt);
+                if ($approvedTs !== false) {
+                    $expiresTs = $approvedTs + ($accessDays * 86400);
+                    $isExpired = time() > $expiresTs;
+                }
+            }
+
+            // 5) ตรวจสอบว่าทำครบตามจำนวนครั้งที่ตั้งไว้หลังบ้านแล้วยังไม่ผ่านหรือไม่
+            $exhaustedAndFailed = false;
+            foreach ($quizLessons as $q) {
+                if ($q['done'] || $q['uid'] === '') {
+                    continue;
+                }
+                $maxAttempts = (int)$q['attempts'];
+                if ($maxAttempts > 0) {
+                    $attInfo = $attemptsByBatchUid[$bId][$q['uid']] ?? ['count' => 0, 'passed' => 0];
+                    if ((int)$attInfo['count'] >= $maxAttempts && (int)$attInfo['passed'] === 0) {
+                        $exhaustedAndFailed = true;
+                        break;
+                    }
+                }
+            }
+
+            // 6) ตรวจสอบแบบประเมินผล
+            $hasEvaluation  = false;
+            $evaluationDone = true;
+            $evaluationId   = (int)($bInfo['evaluation_id'] ?? 0);
+            if ($evaluationId > 0) {
+                $evalCols = $this->getTableColumns($pdo, 'evaluations');
+                if (!empty($evalCols) && isset($evalCols['id'])) {
+                    $tEval = $this->table($pdo, 'evaluations');
+                    $activeSql = isset($evalCols['is_active']) ? " AND `is_active` = 1" : "";
+                    $stmtEval = $pdo->prepare("SELECT `id` FROM `{$tEval}` WHERE `id` = :eid{$activeSql} LIMIT 1");
+                    $stmtEval->execute([':eid' => $evaluationId]);
+                    if ($stmtEval->fetchColumn() !== false) {
+                        $hasEvaluation  = true;
+                        $evaluationDone = $this->hasSubmittedEvaluationPortal($pdo, $userId, $bId, $evaluationId);
+                    }
+                }
+            }
+
+            if ($courseClosed || $batchClosed) {
+                $statusKey   = 'closed';
+                $statusLabel = $courseClosed ? 'หลักสูตรปิดใช้งาน' : 'รุ่นเรียนปิดใช้งาน';
+                $canEnter    = false;
+                $btnLabel    = 'ไม่สามารถเข้าเรียนได้';
+                $btnUrl      = null;
+            } elseif ($isExpired) {
+                $statusKey   = 'expired';
+                $statusLabel = 'หมดเวลาเรียน';
+                $canEnter    = false;
+                $btnLabel    = 'หมดเวลาเรียน';
+                $btnUrl      = null;
+            } elseif ($isExamClosedByZeroAttempt) {
+                $statusKey   = 'waiting_open';
+                $statusLabel = 'รอเวลาเปิดระบบ';
+                $canEnter    = false;
+                $btnLabel    = 'รอเปิดทำแบบทดสอบ';
+                $btnUrl      = null;
+            } elseif ($exhaustedAndFailed) {
+                $statusKey   = 'exam_failed';
+                $statusLabel = 'ทำข้อสอบไม่ผ่าน';
+                $canEnter    = false;
+                $btnLabel    = 'ทำข้อสอบครบจำนวนครั้งแล้ว';
+                $btnUrl      = null;
+            } elseif ($allItemsDone && $hasEvaluation && !$evaluationDone) {
+                $statusKey   = 'waiting_evaluation';
+                $statusLabel = 'รอทำแบบประเมิน';
+                $canEnter    = true;
+                $btnLabel    = 'ทำแบบประเมิน';
+                $btnUrl      = url('learn/' . $bId);
+            } elseif ($allItemsDone && (!$hasEvaluation || $evaluationDone)) {
+                $statusKey   = 'completed';
+                $statusLabel = 'เรียนจบแล้ว';
+                $canEnter    = true;
+                $btnLabel    = 'เข้าเรียน';
+                $btnUrl      = url('learn/' . $bId);
+            } else {
+                $statusKey   = 'ready';
+                $statusLabel = 'พร้อมเข้าเรียน';
+                $canEnter    = true;
+                $btnLabel    = 'เข้าเรียน';
+                $btnUrl      = url('learn/' . $bId);
+            }
+
+            $items[] = [
+                'batch_id'        => $bId,
+                'course_id'       => (int)($row['course_id'] ?? 0),
+                'course_title'    => $courseTitle,
+                'batch_no'        => $batchNo,
+                'date_text'       => $dateText,
+                'time_text'       => $timeText,
+                'brochure_url'    => $brochureUrl,
+                'overall_percent' => $overallPercent,
+                'lesson_count'    => $totalItems,
+                'can_enter'       => $canEnter,
+                'status_key'      => $statusKey,
+                'status_label'    => $statusLabel,
+                'btn_label'       => $btnLabel,
+                'btn_url'         => $btnUrl,
+            ];
+        }
+
+        return $items;
     }
 
     /**
@@ -412,7 +963,7 @@ class MyPortalController extends Controller
             'refunded'              => ['label' => 'คืนเงินแล้ว', 'bg' => '#f3e8ff', 'color' => '#6b21a8'],
         ];
 
-        return view('Auth::my-orders', [
+        return $this->renderView('Auth::my-orders', [
             'orders'       => $orders,
             'statusLabels' => $statusLabels,
             'breadcrumbs'  => ['หน้าแรก' => '/', 'แดชบอร์ด' => '/dashboard', 'คำสั่งซื้อของฉัน' => ''],
@@ -548,6 +1099,9 @@ class MyPortalController extends Controller
             $selectExtra[] = !empty($titleCandidates)
                 ? "COALESCE(" . implode(', ', array_map(static fn(string $col): string => "NULLIF(TRIM(c.`{$col}`), '')", $titleCandidates)) . ") AS `course_title`"
                 : "NULL AS `course_title`";
+            if (isset($courseCols['type'])) {
+                $selectExtra[] = "c.`type` AS `course_type`";
+            }
         } else {
             $selectExtra[] = "NULL AS `course_title`";
         }
@@ -638,11 +1192,13 @@ class MyPortalController extends Controller
         $coordinatorCourses = $stmtCoord->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
         $courses = ($tab === 'coordinator') ? $coordinatorCourses : $learnerCourses;
+        $learningItems = $this->buildLearningItems($pdo, $userId, $learnerCourses);
 
-        return view('Auth::my-courses', [
+        return $this->renderView('Auth::my-courses', [
             'courses'            => $courses,
             'learnerCourses'     => $learnerCourses,
             'coordinatorCourses' => $coordinatorCourses,
+            'learningItems'      => $learningItems,
             'activeRoleTab'      => $tab,
             'breadcrumbs'        => ['หน้าแรก' => '/', 'แดชบอร์ด' => '/dashboard', 'คอร์สของฉัน' => ''],
         ]);
@@ -864,7 +1420,7 @@ class MyPortalController extends Controller
             $isCoordinator = (bool)$stmtCoord->fetchColumn();
         }
 
-        return view('Auth::profile', [
+        return $this->renderView('Auth::profile', [
             'user'                    => $user,
             'company'                 => $company,
             'companies'               => $companies,

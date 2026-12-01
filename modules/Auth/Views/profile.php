@@ -113,6 +113,15 @@ $openModalCompanyId = (int)($_GET['modal_company_id'] ?? 0);
 $csrfHtml = function_exists('csrf_field') ? (string)(csrf_field() ?? '') : '';
 ?>
 
+<style>
+.pf-trapezoid-tabs{display:flex;align-items:flex-end;gap:6px;border-bottom:2px solid #0d6efd;margin-bottom:20px;padding-left:4px;flex-wrap:wrap}
+.pf-trap-tab{position:relative;display:inline-flex;align-items:center;gap:8px;padding:10px 28px;margin-bottom:-2px;text-decoration:none;font-size:0.92rem;font-weight:600;color:#495057;background:#eef2f6;clip-path:polygon(12px 0%, calc(100% - 12px) 0%, 100% 100%, 0% 100%);transition:background .15s,color .15s}
+.pf-trap-tab:hover{background:#dbe4ee;color:#0d6efd}
+.pf-trap-tab.active{background:#0d6efd;color:#fff;z-index:2}
+.pf-trap-count{display:inline-block;padding:1px 7px;border-radius:999px;font-size:0.78rem;font-weight:700;background:rgba(13,110,253,0.12);color:#0d6efd}
+.pf-trap-tab.active .pf-trap-count{background:rgba(255,255,255,0.22);color:#fff}
+</style>
+
 <div style="max-width: 1200px; margin: 30px auto; padding: 0 15px;">
     <div style="display: flex; flex-wrap: wrap; gap: 20px;">
 
@@ -130,23 +139,17 @@ $csrfHtml = function_exists('csrf_field') ? (string)(csrf_field() ?? '') : '';
         <!-- พื้นที่แสดงข้อมูลฝั่งขวา (Main Content) -->
         <div style="flex: 3; min-width: 300px;">
             <div style="background: #fff; border: 1px solid #dee2e6; border-radius: 6px; padding: 25px; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);">
-                <div style="margin-bottom: 14px;">
-                    <h3 style="margin: 0; font-weight: 700; color: #212529;">แก้ไขข้อมูลส่วนตัว</h3>
-                    <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
-                        <?= $isCompanyTab ? 'จัดการรายการบริษัท/องค์กร ตั้งบริษัทเริ่มต้น แก้ไขข้อมูลบริษัท และจัดการชื่อ-ตำแหน่งผู้เข้าอบรมผ่าน Popup' : 'จัดการข้อมูลบัญชีผู้ใช้งาน ข้อมูลผู้เข้าเรียนของตนเอง และรหัสผ่าน' ?>
-                    </div>
-                </div>
+                <h3 style="margin: 0 0 16px; font-weight: 700; color: #212529;">แก้ไขข้อมูลส่วนตัว</h3>
 
                 <!-- Tabs สลับหน้า: ข้อมูลส่วนตัว / ข้อมูลบริษัท -->
                 <?php if ($isCoordinator): ?>
-                    <div style="display: flex; gap: 8px; border-bottom: 1px solid #dee2e6; padding-bottom: 12px; margin-bottom: 18px; flex-wrap: wrap;">
-                        <a href="<?= e(url('profile?tab=personal')) ?>"
-                           style="display: inline-block; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 0.88rem; font-weight: 600; border: 1px solid <?= !$isCompanyTab ? '#0d6efd' : '#ced4da' ?>; background: <?= !$isCompanyTab ? '#0d6efd' : '#f8f9fa' ?>; color: <?= !$isCompanyTab ? '#fff' : '#212529' ?>;">
-                            ข้อมูลส่วนตัว
+                    <div class="pf-trapezoid-tabs" role="tablist">
+                        <a href="<?= e(url('profile?tab=personal')) ?>" role="tab" aria-selected="<?= !$isCompanyTab ? 'true' : 'false' ?>" class="pf-trap-tab <?= !$isCompanyTab ? 'active' : '' ?>">
+                            <span>ข้อมูลส่วนตัว</span>
                         </a>
-                        <a href="<?= e(url('profile?tab=company')) ?>"
-                           style="display: inline-block; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 0.88rem; font-weight: 600; border: 1px solid <?= $isCompanyTab ? '#0d6efd' : '#ced4da' ?>; background: <?= $isCompanyTab ? '#0d6efd' : '#f8f9fa' ?>; color: <?= $isCompanyTab ? '#fff' : '#212529' ?>;">
-                            ข้อมูลบริษัท (<?= count($companies) ?>)
+                        <a href="<?= e(url('profile?tab=company')) ?>" role="tab" aria-selected="<?= $isCompanyTab ? 'true' : 'false' ?>" class="pf-trap-tab <?= $isCompanyTab ? 'active' : '' ?>">
+                            <span>ข้อมูลบริษัท</span>
+                            <span class="pf-trap-count"><?= count($companies) ?></span>
                         </a>
                     </div>
                 <?php endif; ?>
@@ -373,10 +376,6 @@ $csrfHtml = function_exists('csrf_field') ? (string)(csrf_field() ?? '') : '';
                         <?= $csrfHtml ?>
                         <input type="hidden" name="section" value="personal">
 
-                        <div style="margin-bottom: 14px; font-size: 0.82rem; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 6px;">
-                            การบันทึกข้อมูลส่วนตัวจะอัปเดตข้อมูลผู้เข้าเรียนที่เป็นของบัญชีคุณในระบบด้วยอัตโนมัติ
-                        </div>
-
                         <!-- แถวที่ 1: คำนำหน้า, ชื่อ, นามสกุล -->
                         <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; align-items: flex-start;">
                             <div style="flex: 0.9; min-width: 150px;">
@@ -587,7 +586,6 @@ $csrfHtml = function_exists('csrf_field') ? (string)(csrf_field() ?? '') : '';
         form.action = profileUpdateUrl;
         form.style.display = 'none';
 
-        // แทรก CSRF input ถ้ามี
         if (csrfTokenHtml) {
             const tmp = document.createElement('div');
             tmp.innerHTML = csrfTokenHtml;
