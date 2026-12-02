@@ -181,7 +181,6 @@ class MyPortalController extends Controller
             return '';
         }
 
-        // รองรับกรณีค่าเป็น JSON เช่น ["courses/brochures/xxx.jpg"] หรือ {"url":"..."}
         if ($trimmed[0] === '[' || $trimmed[0] === '{') {
             $decoded = json_decode($trimmed, true);
             if (is_array($decoded)) {
@@ -199,18 +198,15 @@ class MyPortalController extends Controller
             return '';
         }
 
-        // หากเป็นลิงก์เต็มอยู่แล้ว ให้ใช้ทันที
         if (preg_match('#^(https?://|data:image/)#i', $trimmed)) {
             return $trimmed;
         }
 
-        // ล้าง ../ และแปลง \ เป็น / แล้วตัด / ต้นทางออก
         $clean = ltrim(str_replace(['..', '\\'], ['', '/'], $trimmed), '/');
         if ($clean === '') {
             return '';
         }
 
-        // ตัด prefix ที่อาจซ้ำออกให้เหลือ path ภายใน uploads/ เช่น courses/brochures/20261201-0a30545409dd.jpg
         $relUpload = $clean;
         foreach (['public/uploads/', 'public/', 'storage/uploads/', 'uploads/'] as $pfx) {
             if (str_starts_with($relUpload, $pfx)) {
@@ -349,9 +345,93 @@ class MyPortalController extends Controller
         return false;
     }
 
+    private function compareStartDateDesc(?string $dateA, ?string $dateB, string $todayYmd = ''): int
+    {
+        $todayTs = strtotime(($todayYmd !== '' ? $todayYmd : date('Y-m-d')) . ' 00:00:00');
+        if ($todayTs === false) {
+            $todayTs = strtotime(date('Y-m-d') . ' 00:00:00');
+        }
+
+        $parseTs = static function (?string $raw): ?int {
+            $s = trim((string)$raw);
+            if ($s === '' || $s === '0000-00-00' || str_starts_with($s, '0000-00-00')) {
+                return null;
+            }
+            if (preg_match('#^(\d{2})/(\d{2})/(\d{4})$#', $s, $m)) {
+                $year = (int)$m[3];
+                if ($year > 2400) {
+                    $year -= 543;
+                }
+                $ts = strtotime(sprintf('%04d-%02d-%02d 00:00:00', $year, (int)$m[2], (int)$m[1]));
+                return $ts !== false ? $ts : null;
+            }
+            $ts = strtotime($s);
+            if ($ts === false) {
+                return null;
+            }
+            $ymd = date('Y-m-d', $ts);
+            $dayTs = strtotime($ymd . ' 00:00:00');
+            return $dayTs !== false ? $dayTs : $ts;
+        };
+
+        $tsA = $parseTs($dateA);
+        $tsB = $parseTs($dateB);
+
+        $bucketA = ($tsA === null) ? 1 : (($tsA >= $todayTs) ? 0 : 2);
+        $bucketB = ($tsB === null) ? 1 : (($tsB >= $todayTs) ? 0 : 2);
+
+        if ($bucketA !== $bucketB) {
+            return $bucketA <=> $bucketB;
+        }
+
+        if ($bucketA === 1) {
+            return 0;
+        }
+
+        return $tsB <=> $tsA;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $rows
+     * @param string[] $dateKeys
+     * @return array<int, array<string, mixed>>
+     */
+    private function sortRowsByStartDate(array $rows, array $dateKeys = ['date_start', 'start_date']): array
+    {
+        if (count($rows) <= 1) {
+            return $rows;
+        }
+
+        $todayYmd = date('Y-m-d');
+        $indexed = [];
+        foreach ($rows as $idx => $row) {
+            $dVal = null;
+            foreach ($dateKeys as $k) {
+                if (!empty($row[$k]) && is_string($row[$k]) && trim($row[$k]) !== '') {
+                    $dVal = trim($row[$k]);
+                    break;
+                }
+            }
+            $indexed[] = [
+                'idx'  => $idx,
+                'date' => $dVal,
+                'row'  => $row,
+            ];
+        }
+
+        usort($indexed, function (array $a, array $b) use ($todayYmd): int {
+            $cmp = $this->compareStartDateDesc($a['date'], $b['date'], $todayYmd);
+            if ($cmp !== 0) {
+                return $cmp;
+            }
+            return $a['idx'] <=> $b['idx'];
+        });
+
+        return array_map(static fn(array $item): array => $item['row'], $indexed);
+    }
+
     /**
      * สร้างรายการการ์ดการเรียนรู้จากรายการหลักสูตรฝั่งผู้เรียนที่ได้รับอนุมัติแล้ว
-     * ให้คำนวณสถานะและปุ่มตรงกับ MyLearningController พร้อมแนบรูปโบรชัวร์และเวลาอบรม
      *
      * @param array<int, array<string, mixed>> $learnerCourses
      * @return array<int, array<string, mixed>>
@@ -451,7 +531,6 @@ class MyPortalController extends Controller
             $accessDays = 15;
         }
 
-        // โหลด progress หากมีตาราง lms_progress
         $progressByBatch = [];
         $progressCols = $this->getTableColumns($pdo, 'lms_progress');
         if (!empty($progressCols)) {
@@ -471,7 +550,6 @@ class MyPortalController extends Controller
             }
         }
 
-        // โหลดประวัติการสอบหากมีตาราง exam_attempts
         $attemptsByBatchUid = [];
         $attemptCols = $this->getTableColumns($pdo, 'exam_attempts');
         if (!empty($attemptCols)) {
@@ -513,6 +591,7 @@ class MyPortalController extends Controller
 
             $batchNo = trim((string)($bInfo['batch_no'] ?? $bInfo['batch_code'] ?? $bInfo['code'] ?? $row['batch_code'] ?? ''));
             $dateText = trim((string)($bInfo['date_text'] ?? $bInfo['start_date'] ?? $row['batch_date_text'] ?? ''));
+            $dateStart = trim((string)($bInfo['date_start'] ?? $bInfo['start_date'] ?? $row['batch_date_start'] ?? ''));
 
             $timeText = trim((string)(
                 $bInfo['time_text']
@@ -541,13 +620,11 @@ class MyPortalController extends Controller
             ));
             $brochureUrl = $this->resolveBrochureImageUrl($rawBrochure);
 
-            // 1) ตรวจสอบสถานะหลักสูตรหลักก่อน (ต้องเป็น open เท่านั้น) แล้วค่อยดูสถานะรุ่น (ตรงกับ MyLearningController)
             $courseStatus = strtolower(trim((string)($bInfo['course_status'] ?? 'open')));
             $batchStatus  = strtolower(trim((string)($bInfo['status'] ?? 'open')));
             $courseClosed = ($courseStatus !== 'open');
             $batchClosed  = in_array($batchStatus, ['draft', 'closed', 'cancelled'], true);
 
-            // 2) นับรายการทั้งหมดและคำนวณความคืบหน้า
             $flatLessons    = $this->flattenTopicsLessons($bInfo['topics_json'] ?? '');
             $totalItems     = count($flatLessons);
             $completedItems = 0;
@@ -580,7 +657,6 @@ class MyPortalController extends Controller
                 : (int)round(($completedItems / $totalItems) * 100);
             $allItemsDone = ($totalItems > 0 && $completedItems >= $totalItems);
 
-            // 3) กรณีมีเฉพาะแบบทดสอบ และตั้งจำนวนครั้งทำซ้ำไว้เป็น 0
             $isQuizOnly = ($nonQuizCount === 0 && count($quizLessons) > 0);
             $isExamClosedByZeroAttempt = false;
             if ($isQuizOnly) {
@@ -596,7 +672,6 @@ class MyPortalController extends Controller
                 }
             }
 
-            // 4) ตรวจสอบวันหมดอายุ (สำหรับคอร์สที่ไม่ใช่ live_online)
             $isExpired = false;
             $courseType = (string)($bInfo['course_type'] ?? $row['course_type'] ?? '');
             $approvedAt = (string)($row['batch_approved_at'] ?? '');
@@ -608,7 +683,6 @@ class MyPortalController extends Controller
                 }
             }
 
-            // 5) ตรวจสอบว่าทำครบตามจำนวนครั้งที่ตั้งไว้หลังบ้านแล้วยังไม่ผ่านหรือไม่
             $exhaustedAndFailed = false;
             foreach ($quizLessons as $q) {
                 if ($q['done'] || $q['uid'] === '') {
@@ -624,7 +698,6 @@ class MyPortalController extends Controller
                 }
             }
 
-            // 6) ตรวจสอบแบบประเมินผล
             $hasEvaluation  = false;
             $evaluationDone = true;
             $evaluationId   = (int)($bInfo['evaluation_id'] ?? 0);
@@ -638,6 +711,38 @@ class MyPortalController extends Controller
                     if ($stmtEval->fetchColumn() !== false) {
                         $hasEvaluation  = true;
                         $evaluationDone = $this->hasSubmittedEvaluationPortal($pdo, $userId, $bId, $evaluationId);
+                    }
+                }
+            }
+
+            $evalUrl = ($hasEvaluation && $evaluationId > 0)
+                ? (url('learn/evaluation/' . $evaluationId) . '?batch_id=' . $bId)
+                : '';
+
+            // ตรวจสอบธีมใบเซอร์ที่แนบไว้ในรุ่นเรียน
+            $hasCertTemplate = false;
+            $certUrl = null;
+            $certTemplateRaw = '';
+            foreach (['cert_template', 'certificate_template', 'certificate_file', 'cert_file'] as $certCol) {
+                if (!empty($bInfo[$certCol]) && is_string($bInfo[$certCol]) && trim($bInfo[$certCol]) !== '') {
+                    $certTemplateRaw = trim($bInfo[$certCol]);
+                    break;
+                }
+            }
+            if ($certTemplateRaw !== '') {
+                $certRel = ltrim(str_replace(['..', '\\'], ['', '/'], $certTemplateRaw), '/');
+                foreach (['public/uploads/', 'public/', 'storage/uploads/', 'uploads/'] as $pfx) {
+                    if (str_starts_with($certRel, $pfx)) {
+                        $certRel = substr($certRel, strlen($pfx));
+                        break;
+                    }
+                }
+                $certRel = ltrim($certRel, '/');
+                if ($certRel !== '') {
+                    $fullCertPath = (defined('BASE_PATH') ? BASE_PATH : dirname(__DIR__, 3)) . '/public/uploads/' . $certRel;
+                    if (is_file($fullCertPath)) {
+                        $hasCertTemplate = true;
+                        $certUrl = url('certificate/' . $bId);
                     }
                 }
             }
@@ -670,14 +775,19 @@ class MyPortalController extends Controller
                 $statusKey   = 'waiting_evaluation';
                 $statusLabel = 'รอทำแบบประเมิน';
                 $canEnter    = true;
-                $btnLabel    = 'ทำแบบประเมิน';
-                $btnUrl      = url('learn/' . $bId);
+                $btnLabel    = 'พิมพ์ใบเซอร์';
+                $btnUrl      = $evalUrl !== '' ? $evalUrl : url('learn/' . $bId);
             } elseif ($allItemsDone && (!$hasEvaluation || $evaluationDone)) {
                 $statusKey   = 'completed';
                 $statusLabel = 'เรียนจบแล้ว';
                 $canEnter    = true;
-                $btnLabel    = 'เข้าเรียน';
-                $btnUrl      = url('learn/' . $bId);
+                if ($hasCertTemplate && $certUrl !== null) {
+                    $btnLabel = 'พิมพ์ใบเซอร์';
+                    $btnUrl   = $certUrl;
+                } else {
+                    $btnLabel = 'เข้าเรียน';
+                    $btnUrl   = url('learn/' . $bId);
+                }
             } else {
                 $statusKey   = 'ready';
                 $statusLabel = 'พร้อมเข้าเรียน';
@@ -687,29 +797,33 @@ class MyPortalController extends Controller
             }
 
             $items[] = [
-                'batch_id'        => $bId,
-                'course_id'       => (int)($row['course_id'] ?? 0),
-                'course_title'    => $courseTitle,
-                'batch_no'        => $batchNo,
-                'date_text'       => $dateText,
-                'time_text'       => $timeText,
-                'brochure_url'    => $brochureUrl,
-                'overall_percent' => $overallPercent,
-                'lesson_count'    => $totalItems,
-                'can_enter'       => $canEnter,
-                'status_key'      => $statusKey,
-                'status_label'    => $statusLabel,
-                'btn_label'       => $btnLabel,
-                'btn_url'         => $btnUrl,
+                'batch_id'                   => $bId,
+                'course_id'                  => (int)($row['course_id'] ?? 0),
+                'course_title'               => $courseTitle,
+                'batch_no'                   => $batchNo,
+                'date_text'                  => $dateText,
+                'date_start'                 => $dateStart,
+                'time_text'                  => $timeText,
+                'brochure_url'               => $brochureUrl,
+                'overall_percent'            => $overallPercent,
+                'lesson_count'               => $totalItems,
+                'can_enter'                  => $canEnter,
+                'status_key'                 => $statusKey,
+                'status_label'               => $statusLabel,
+                'evaluation_id'              => $evaluationId,
+                'evaluation_done'            => $evaluationDone,
+                'evaluation_url'             => $evalUrl,
+                'has_certificate_template'   => $hasCertTemplate,
+                'certificate_url'            => $certUrl,
+                'btn_label'                  => $btnLabel,
+                'btn_url'                    => $btnUrl,
             ];
         }
 
-        return $items;
+        return $this->sortRowsByStartDate($items, ['date_start', 'date_text']);
     }
 
     /**
-     * โหลดรายการสินค้า/หลักสูตรของคำสั่งซื้อ พร้อมชื่อหลักสูตรเต็มและข้อมูลวันอบรม/ราคาต่อหน่วย
-     *
      * @param int[] $orderIds
      * @return array<int, array<int, array<string, mixed>>>
      */
@@ -766,13 +880,15 @@ class MyPortalController extends Controller
         if (!empty($batchCols)) {
             $joins[] = "LEFT JOIN `{$tCourseBatches}` b ON b.`id` = oi.`batch_id`";
 
-            $batchCodeCols = array_values(array_filter(
-                ['batch_code', 'code', 'batch_no'],
-                static fn(string $col): bool => isset($batchCols[$col])
-            ));
-            $selectExtra[] = !empty($batchCodeCols)
-                ? "COALESCE(" . implode(', ', array_map(static fn(string $col): string => "b.`{$col}`", $batchCodeCols)) . ") AS `batch_code`"
-                : "NULL AS `batch_code`";
+            if (isset($batchCols['batch_no'])) {
+                $selectExtra[] = "b.`batch_no` AS `batch_no`";
+            } elseif (isset($batchCols['batch_code'])) {
+                $selectExtra[] = "b.`batch_code` AS `batch_no`";
+            } elseif (isset($batchCols['code'])) {
+                $selectExtra[] = "b.`code` AS `batch_no`";
+            } else {
+                $selectExtra[] = "'' AS `batch_no`";
+            }
 
             $batchNameCols = array_values(array_filter(
                 ['batch_name', 'name', 'title'],
@@ -782,13 +898,20 @@ class MyPortalController extends Controller
                 ? "COALESCE(" . implode(', ', array_map(static fn(string $col): string => "b.`{$col}`", $batchNameCols)) . ") AS `batch_name`"
                 : "NULL AS `batch_name`";
 
-            foreach (['date_text', 'start_date', 'end_date', 'training_date', 'session_date', 'event_date'] as $dateCol) {
+            if (isset($batchCols['date_text'])) {
+                $selectExtra[] = "b.`date_text` AS `date_text`";
+            }
+            if (isset($batchCols['time_text'])) {
+                $selectExtra[] = "b.`time_text` AS `time_text`";
+            }
+
+            foreach (['start_date', 'end_date', 'training_date', 'session_date', 'event_date'] as $dateCol) {
                 if (isset($batchCols[$dateCol])) {
                     $selectExtra[] = "b.`{$dateCol}` AS `{$dateCol}`";
                 }
             }
         } else {
-            $selectExtra[] = "NULL AS `batch_code`";
+            $selectExtra[] = "'' AS `batch_no`";
             $selectExtra[] = "NULL AS `batch_name`";
         }
 
@@ -822,6 +945,7 @@ class MyPortalController extends Controller
             if (empty($it['date_text']) && !empty($it['course_date_text'])) {
                 $it['date_text'] = $it['course_date_text'];
             }
+            $it['time_text'] = trim((string)($it['time_text'] ?? ''));
             $it['attendees'] = [];
             $itemsByOrder[(int)$it['order_id']][$iid] = $it;
         }
@@ -878,6 +1002,24 @@ class MyPortalController extends Controller
             redirect('/login');
         }
 
+        $searchQuery  = trim((string)($_GET['q'] ?? ''));
+        $statusFilter = strtolower(trim((string)($_GET['status'] ?? '')));
+        $allowedStatuses = [
+            'pending',
+            'awaiting_verification',
+            'paid_pending_approved',
+            'pending_approval',
+            'paid',
+            'cancelled',
+            'refunded',
+        ];
+        if (!in_array($statusFilter, $allowedStatuses, true)) {
+            $statusFilter = '';
+        }
+
+        $currentPage = max(1, (int)($_GET['page'] ?? 1));
+        $perPage     = 25;
+
         $pdo = $this->resolvePdo($this->db());
 
         $tOrders         = $this->table($pdo, 'orders');
@@ -918,12 +1060,13 @@ class MyPortalController extends Controller
             ORDER BY o.`id` DESC
         ");
         $stmt->execute([':user_id' => $userId]);
-        $orders = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $allOrders = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
         $orderIds = [];
-        foreach ($orders as &$ord) {
+        foreach ($allOrders as &$ord) {
             $ord['quotation_no'] = trim((string)($ord['quotation_no'] ?? ''));
             $ord['items'] = [];
+            $ord['_has_approved_batch'] = false;
             $ord['_is_fully_approved'] = false;
             $oid = (int)($ord['id'] ?? 0);
             if ($oid > 0) {
@@ -934,38 +1077,121 @@ class MyPortalController extends Controller
 
         if (!empty($orderIds)) {
             $itemsByOrder = $this->loadOrderItemsWithCourseInfo($pdo, $orderIds);
-            foreach ($orders as &$ord) {
+            foreach ($allOrders as &$ord) {
                 $oid = (int)($ord['id'] ?? 0);
                 $ordItems = $itemsByOrder[$oid] ?? [];
                 $ord['items'] = $ordItems;
 
                 $rawSt = strtolower(trim((string)($ord['payment_status'] ?? 'pending')));
-                $allApproved = ($rawSt === 'paid') && !empty($ordItems);
-                if ($allApproved) {
-                    foreach ($ordItems as $itRow) {
-                        if (strtolower(trim((string)($itRow['batch_approval_status'] ?? ''))) !== 'approved') {
-                            $allApproved = false;
-                            break;
-                        }
+                $hasApprovedBatch = false;
+                $allApproved = in_array($rawSt, ['paid', 'pending_approval'], true) && !empty($ordItems);
+
+                foreach ($ordItems as $itRow) {
+                    $isItApproved = (strtolower(trim((string)($itRow['batch_approval_status'] ?? ''))) === 'approved');
+                    if ($rawSt === 'paid' && $isItApproved) {
+                        $hasApprovedBatch = true;
+                    }
+                    if (in_array($rawSt, ['paid', 'pending_approval'], true) && !$isItApproved) {
+                        $allApproved = false;
                     }
                 }
+
+                $ord['_has_approved_batch'] = $hasApprovedBatch;
                 $ord['_is_fully_approved'] = $allApproved;
             }
             unset($ord);
         }
 
+        $filteredOrders = $allOrders;
+
+        if ($statusFilter !== '') {
+            $filteredOrders = array_values(array_filter(
+                $filteredOrders,
+                static function (array $ord) use ($statusFilter): bool {
+                    $rawSt = strtolower(trim((string)($ord['payment_status'] ?? 'pending')));
+                    if ($statusFilter === 'paid_pending_approved') {
+                        return in_array($rawSt, ['paid', 'pending_approval'], true);
+                    }
+                    return $rawSt === $statusFilter;
+                }
+            ));
+        }
+
+        if ($searchQuery !== '') {
+            $needle = mb_strtolower($searchQuery, 'UTF-8');
+            $filteredOrders = array_values(array_filter(
+                $filteredOrders,
+                static function (array $ord) use ($needle): bool {
+                    $orderNo = mb_strtolower(trim((string)($ord['order_no'] ?? '')), 'UTF-8');
+                    $iveNo   = mb_strtolower(trim((string)($ord['invoice_no'] ?? '')), 'UTF-8');
+                    $quoNo   = mb_strtolower(trim((string)($ord['quotation_no'] ?? '')), 'UTF-8');
+
+                    if (str_contains($orderNo, $needle) || str_contains($iveNo, $needle) || str_contains($quoNo, $needle)) {
+                        return true;
+                    }
+
+                    $items = is_array($ord['items'] ?? null) ? $ord['items'] : [];
+                    foreach ($items as $it) {
+                        $courseTitle = mb_strtolower(trim((string)($it['course_title'] ?? $it['course_name'] ?? '')), 'UTF-8');
+                        $datePart    = trim((string)(
+                            $it['date_text']
+                            ?? $it['start_date']
+                            ?? $it['training_date']
+                            ?? $it['session_date']
+                            ?? ''
+                        ));
+                        $timePart    = trim((string)($it['time_text'] ?? ''));
+                        $dateText    = mb_strtolower(trim($datePart . ' ' . $timePart), 'UTF-8');
+
+                        if (str_contains($courseTitle, $needle) || str_contains($dateText, $needle)) {
+                            return true;
+                        }
+
+                        $attendees = is_array($it['attendees'] ?? null) ? $it['attendees'] : [];
+                        foreach ($attendees as $att) {
+                            $attName = mb_strtolower(trim(
+                                (string)($att['prefix'] ?? '') . ' '
+                                . (string)($att['first_name'] ?? '') . ' '
+                                . (string)($att['last_name'] ?? '')
+                            ), 'UTF-8');
+                            if ($attName !== '' && str_contains($attName, $needle)) {
+                                return true;
+                            }
+                        }
+                    }
+
+                    return false;
+                }
+            ));
+        }
+
+        $totalItems = count($filteredOrders);
+        $totalPages = max(1, (int)ceil($totalItems / $perPage));
+        $safePage   = min($currentPage, $totalPages);
+        $offset     = ($safePage - 1) * $perPage;
+        $orders     = array_slice($filteredOrders, $offset, $perPage);
+
         $statusLabels = [
-            'pending'               => ['label' => 'รอการชำระ', 'bg' => '#fef9c3', 'color' => '#854d0e'],
-            'awaiting_verification'  => ['label' => 'รอตรวจสอบ', 'bg' => '#e0f2fe', 'color' => '#075985'],
-            'pending_approval'      => ['label' => 'รอการอนุมัติ', 'bg' => '#ffedd5', 'color' => '#9a3412'],
-            'paid'                  => ['label' => 'ชำระเงินแล้ว', 'bg' => '#dcfce7', 'color' => '#166534'],
-            'cancelled'             => ['label' => 'ยกเลิก', 'bg' => '#fee2e2', 'color' => '#991b1b'],
-            'refunded'              => ['label' => 'คืนเงินแล้ว', 'bg' => '#f3e8ff', 'color' => '#6b21a8'],
+            'pending'               => ['label' => 'รอการชำระ',     'bg' => '#fef9c3', 'color' => '#854d0e'],
+            'awaiting_verification'  => ['label' => 'กำลังตรวจสอบ', 'bg' => '#e0f2fe', 'color' => '#075985'],
+            'pending_approval'      => ['label' => 'รอการอนุมัติ',  'bg' => '#ffedd5', 'color' => '#9a3412'],
+            'paid'                  => ['label' => 'ชำระเงินแล้ว',  'bg' => '#dcfce7', 'color' => '#166534'],
+            'cancelled'             => ['label' => 'ยกเลิก',        'bg' => '#fee2e2', 'color' => '#991b1b'],
+            'refunded'              => ['label' => 'คืนเงิน',        'bg' => '#f3e8ff', 'color' => '#6b21a8'],
         ];
 
         return $this->renderView('Auth::my-orders', [
             'orders'       => $orders,
+            'totalOrders'  => $totalItems,
             'statusLabels' => $statusLabels,
+            'searchQuery'  => $searchQuery,
+            'statusFilter' => $statusFilter,
+            'pagination'   => [
+                'current_page' => $safePage,
+                'per_page'     => $perPage,
+                'total_items'  => $totalItems,
+                'total_pages'  => $totalPages,
+            ],
             'breadcrumbs'  => ['หน้าแรก' => '/', 'แดชบอร์ด' => '/dashboard', 'คำสั่งซื้อของฉัน' => ''],
         ]);
     }
@@ -979,8 +1205,8 @@ class MyPortalController extends Controller
         }
 
         $orderId = (int)($_GET['order_id'] ?? 0);
-        $docType = strtolower(trim((string)($_GET['type'] ?? 'quo'))); // 'quo' | 'ive'
-        $format  = strtolower(trim((string)($_GET['format'] ?? 'preview'))); // 'preview' | 'download'
+        $docType = strtolower(trim((string)($_GET['type'] ?? 'quo')));
+        $format  = strtolower(trim((string)($_GET['format'] ?? 'preview')));
 
         if ($orderId <= 0 || !in_array($docType, ['quo', 'ive'], true)) {
             $_SESSION['flash_error'] = 'ไม่พบข้อมูลเอกสารที่ต้องการดาวน์โหลด';
@@ -1016,7 +1242,6 @@ class MyPortalController extends Controller
         }
 
         $quoNo = trim((string)($order['quotation_no'] ?? ''));
-        $iveNo = trim((string)($order['invoice_no'] ?? ''));
 
         if ($docType === 'quo' && $quoNo === '') {
             $_SESSION['flash_error'] = 'ยังไม่มีเลขที่ใบเสนอราคาในระบบสำหรับคำสั่งซื้อนี้';
@@ -1056,6 +1281,10 @@ class MyPortalController extends Controller
         if (!in_array($tab, ['learner', 'coordinator'], true)) {
             $tab = 'learner';
         }
+
+        $searchQuery = trim((string)($_GET['q'] ?? ''));
+        $currentPage = max(1, (int)($_GET['page'] ?? 1));
+        $perPage     = ($tab === 'coordinator') ? 25 : 10;
 
         $pdo = $this->resolvePdo($this->db());
         $tEnrollments  = $this->table($pdo, 'enrollments');
@@ -1102,6 +1331,9 @@ class MyPortalController extends Controller
             if (isset($courseCols['type'])) {
                 $selectExtra[] = "c.`type` AS `course_type`";
             }
+            if (isset($courseCols['date_text'])) {
+                $selectExtra[] = "c.`date_text` AS `course_date_text`";
+            }
         } else {
             $selectExtra[] = "NULL AS `course_title`";
         }
@@ -1123,17 +1355,60 @@ class MyPortalController extends Controller
             $selectExtra[] = !empty($dateCandidates)
                 ? "COALESCE(" . implode(', ', array_map(static fn(string $col): string => "b.`{$col}`", $dateCandidates)) . ") AS `batch_date_text`"
                 : "NULL AS `batch_date_text`";
+
+            $startCandidates = array_values(array_filter(
+                ['date_start', 'start_date', 'training_date', 'session_date'],
+                static fn(string $col): bool => isset($batchCols[$col])
+            ));
+            $selectExtra[] = !empty($startCandidates)
+                ? "COALESCE(" . implode(', ', array_map(static fn(string $col): string => "NULLIF(TRIM(CAST(b.`{$col}` AS CHAR)), '')", $startCandidates)) . ") AS `batch_date_start`"
+                : "NULL AS `batch_date_start`";
+
+            $timeCandidates = array_values(array_filter(
+                ['time_text', 'training_time', 'session_time'],
+                static fn(string $col): bool => isset($batchCols[$col])
+            ));
+            if (!empty($timeCandidates)) {
+                $selectExtra[] = "COALESCE(" . implode(', ', array_map(static fn(string $col): string => "b.`{$col}`", $timeCandidates)) . ") AS `batch_time_text`";
+            } elseif (isset($batchCols['start_time']) && isset($batchCols['end_time'])) {
+                $selectExtra[] = "CASE WHEN COALESCE(TRIM(b.`start_time`), '') <> '' AND COALESCE(TRIM(b.`end_time`), '') <> '' THEN CONCAT(LEFT(b.`start_time`, 5), ' - ', LEFT(b.`end_time`, 5), ' น.') WHEN COALESCE(TRIM(b.`start_time`), '') <> '' THEN CONCAT(LEFT(b.`start_time`, 5), ' น.') ELSE '' END AS `batch_time_text`";
+            } elseif (isset($batchCols['start_time'])) {
+                $selectExtra[] = "CASE WHEN COALESCE(TRIM(b.`start_time`), '') <> '' THEN CONCAT(LEFT(b.`start_time`, 5), ' น.') ELSE '' END AS `batch_time_text`";
+            } else {
+                $selectExtra[] = "'' AS `batch_time_text`";
+            }
+
+            $docFileCandidates = array_values(array_filter(
+                ['document_file', 'document_path', 'document_url', 'doc_file', 'doc_path', 'attachment', 'attachment_file', 'handout_file', 'syllabus_file'],
+                static fn(string $col): bool => isset($batchCols[$col])
+            ));
+            $selectExtra[] = !empty($docFileCandidates)
+                ? "COALESCE(" . implode(', ', array_map(static fn(string $col): string => "NULLIF(TRIM(CAST(b.`{$col}` AS CHAR)), '')", $docFileCandidates)) . ") AS `batch_document_file`"
+                : "'' AS `batch_document_file`";
+
+            $docTitleCandidates = array_values(array_filter(
+                ['document_title', 'doc_title', 'attachment_name', 'handout_title', 'syllabus_title'],
+                static fn(string $col): bool => isset($batchCols[$col])
+            ));
+            $selectExtra[] = !empty($docTitleCandidates)
+                ? "COALESCE(" . implode(', ', array_map(static fn(string $col): string => "NULLIF(TRIM(CAST(b.`{$col}` AS CHAR)), '')", $docTitleCandidates)) . ") AS `batch_document_title`"
+                : "'' AS `batch_document_title`";
         } else {
             $selectExtra[] = "NULL AS `batch_code`";
             $selectExtra[] = "NULL AS `batch_date_text`";
+            $selectExtra[] = "NULL AS `batch_date_start`";
+            $selectExtra[] = "'' AS `batch_time_text`";
+            $selectExtra[] = "'' AS `batch_document_file`";
+            $selectExtra[] = "'' AS `batch_document_title`";
         }
 
+        $allowedPayStatuses = "('paid', 'pending_approval')";
         $strictApprovalConds = [
-            "o.`payment_status` = 'paid'",
+            "o.`payment_status` IN {$allowedPayStatuses}",
             "o.`payment_status` NOT IN ('cancelled', 'refunded')",
         ];
         if (isset($enrCols['payment_status'])) {
-            $strictApprovalConds[] = "e.`payment_status` = 'paid'";
+            $strictApprovalConds[] = "e.`payment_status` IN {$allowedPayStatuses}";
         }
         if (isset($enrCols['status'])) {
             $strictApprovalConds[] = "COALESCE(e.`status`, 'active') NOT IN ('cancelled', 'refunded', 'pending')";
@@ -1189,17 +1464,74 @@ class MyPortalController extends Controller
             $baseSelect . " WHERE ({$approvalSql}) AND (" . implode(' OR ', $coordConds) . ") ORDER BY e.`id` DESC"
         );
         $stmtCoord->execute($coordParams);
-        $coordinatorCourses = $stmtCoord->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $allCoordinatorCourses = $stmtCoord->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
-        $courses = ($tab === 'coordinator') ? $coordinatorCourses : $learnerCourses;
-        $learningItems = $this->buildLearningItems($pdo, $userId, $learnerCourses);
+        foreach ($allCoordinatorCourses as &$cRow) {
+            if (trim((string)($cRow['batch_date_text'] ?? '')) === '' && trim((string)($cRow['course_date_text'] ?? '')) !== '') {
+                $cRow['batch_date_text'] = (string)$cRow['course_date_text'];
+            }
+        }
+        unset($cRow);
+
+        $allCoordinatorCourses = $this->sortRowsByStartDate($allCoordinatorCourses, ['batch_date_start', 'batch_date_text']);
+
+        $filteredCoordinatorCourses = $allCoordinatorCourses;
+        if ($tab === 'coordinator' && $searchQuery !== '') {
+            $needle = mb_strtolower($searchQuery, 'UTF-8');
+            $filteredCoordinatorCourses = array_values(array_filter(
+                $allCoordinatorCourses,
+                static function (array $row) use ($needle): bool {
+                    $courseTitle = mb_strtolower(trim((string)($row['course_title'] ?? '')), 'UTF-8');
+                    $batchCode   = mb_strtolower(trim((string)($row['batch_code'] ?? '')), 'UTF-8');
+                    $fullName    = mb_strtolower(trim(
+                        trim((string)($row['participant_first_name'] ?? '')) . ' ' .
+                        trim((string)($row['participant_last_name'] ?? ''))
+                    ), 'UTF-8');
+                    $dateText    = mb_strtolower(trim((string)($row['batch_date_text'] ?? '')), 'UTF-8');
+                    $dateStart   = mb_strtolower(trim((string)($row['batch_date_start'] ?? '')), 'UTF-8');
+                    $orderNo     = mb_strtolower(trim((string)($row['order_no'] ?? '')), 'UTF-8');
+
+                    return str_contains($courseTitle, $needle)
+                        || str_contains($batchCode, $needle)
+                        || str_contains($fullName, $needle)
+                        || str_contains($dateText, $needle)
+                        || str_contains($dateStart, $needle)
+                        || str_contains($orderNo, $needle);
+                }
+            ));
+        }
+
+        $allLearningItems = $this->buildLearningItems($pdo, $userId, $learnerCourses);
+
+        if ($tab === 'coordinator') {
+            $totalItems = count($filteredCoordinatorCourses);
+            $totalPages = max(1, (int)ceil($totalItems / $perPage));
+            $safePage   = min($currentPage, $totalPages);
+            $offset     = ($safePage - 1) * $perPage;
+            $courses    = array_slice($filteredCoordinatorCourses, $offset, $perPage);
+            $learningItems = $allLearningItems;
+        } else {
+            $totalItems    = count($allLearningItems);
+            $totalPages    = max(1, (int)ceil($totalItems / $perPage));
+            $safePage      = min($currentPage, $totalPages);
+            $offset        = ($safePage - 1) * $perPage;
+            $learningItems = array_slice($allLearningItems, $offset, $perPage);
+            $courses       = $filteredCoordinatorCourses;
+        }
 
         return $this->renderView('Auth::my-courses', [
             'courses'            => $courses,
             'learnerCourses'     => $learnerCourses,
-            'coordinatorCourses' => $coordinatorCourses,
+            'coordinatorCourses' => $filteredCoordinatorCourses,
             'learningItems'      => $learningItems,
             'activeRoleTab'      => $tab,
+            'searchQuery'        => $searchQuery,
+            'pagination'         => [
+                'current_page' => $safePage,
+                'per_page'     => $perPage,
+                'total_items'  => $totalItems,
+                'total_pages'  => $totalPages,
+            ],
             'breadcrumbs'        => ['หน้าแรก' => '/', 'แดชบอร์ด' => '/dashboard', 'คอร์สของฉัน' => ''],
         ]);
     }
@@ -1490,7 +1822,7 @@ class MyPortalController extends Controller
                 $partRow = $stmtChk->fetch(PDO::FETCH_ASSOC);
 
                 if (!$partRow) {
-                    throw new \RuntimeException('ไม่พบข้อมูลผู้เข้าอบรมหรือคุณไม่มีสิทธิ์แก้ไขรายการนี้');
+                    throw new RuntimeException('ไม่พบข้อมูลผู้เข้าอบรมหรือคุณไม่มีสิทธิ์แก้ไขรายการนี้');
                 }
 
                 $learnerUid = (int)($partRow['learner_user_id'] ?? 0);
@@ -1498,11 +1830,11 @@ class MyPortalController extends Controller
                 $sessEmail  = strtolower(trim((string)($_SESSION['user_email'] ?? '')));
 
                 if ($learnerUid === $userId || ($learnerUid === 0 && $sessEmail !== '' && $partEmail === $sessEmail)) {
-                    throw new \RuntimeException('ชื่อและตำแหน่งของตัวเองไม่สามารถแก้ไขในหน้านี้ได้ กรุณาแก้ไขที่เมนู "แก้ไขข้อมูลส่วนตัว"');
+                    throw new RuntimeException('ชื่อและตำแหน่งของตัวเองไม่สามารถแก้ไขในหน้านี้ได้ กรุณาแก้ไขที่เมนู "แก้ไขข้อมูลส่วนตัว"');
                 }
 
                 if ($learnerUid > 0) {
-                    throw new \RuntimeException('ผู้เข้าอบรมรายนี้มีบัญชีผู้ใช้เข้าระบบแล้ว จึงไม่สามารถแก้ไขแทนในหน้านี้ได้');
+                    throw new RuntimeException('ผู้เข้าอบรมรายนี้มีบัญชีผู้ใช้เข้าระบบแล้ว จึงไม่สามารถแก้ไขแทนในหน้านี้ได้');
                 }
 
                 $targetCid = (int)($partRow['company_id'] ?? $companyId);
@@ -1532,7 +1864,7 @@ class MyPortalController extends Controller
                         trim((string)($dupRow['first_name'] ?? '')) . ' ' .
                         trim((string)($dupRow['last_name'] ?? ''))
                     );
-                    throw new \RuntimeException('ชื่อ-นามสกุล "' . $firstName . ' ' . $lastName . '" ซ้ำกับผู้เข้าอบรมรายอื่นในบริษัท (' . $dupFull . ')');
+                    throw new RuntimeException('ชื่อ-นามสกุล "' . $firstName . ' ' . $lastName . '" ซ้ำกับผู้เข้าอบรมรายอื่นในบริษัท (' . $dupFull . ')');
                 }
 
                 $setClauses = [];
@@ -1602,7 +1934,7 @@ class MyPortalController extends Controller
                 $linkRow = $stmtLink->fetch(PDO::FETCH_ASSOC);
 
                 if (!$linkRow) {
-                    throw new \RuntimeException('ไม่พบความสัมพันธ์ผูกบริษัทนี้ในบัญชีของคุณ');
+                    throw new RuntimeException('ไม่พบความสัมพันธ์ผูกบริษัทนี้ในบัญชีของคุณ');
                 }
 
                 $wasDefault = ((int)($linkRow['is_default'] ?? 0) === 1);
@@ -1696,7 +2028,7 @@ class MyPortalController extends Controller
                 ");
                 $stmtOwn->execute([':cid' => $targetCompanyId, ':uid' => $userId]);
                 if ($stmtOwn->fetchColumn() === false) {
-                    throw new \RuntimeException('คุณไม่มีสิทธิ์จัดการบริษัทนี้');
+                    throw new RuntimeException('คุณไม่มีสิทธิ์จัดการบริษัทนี้');
                 }
 
                 $pdo->prepare("UPDATE `{$tCompanyUsers}` SET `is_default` = 0 WHERE `user_id` = :uid")
