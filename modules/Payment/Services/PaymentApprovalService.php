@@ -7,7 +7,7 @@
  * Description  : State Machine สถานะ Order / Enrollment (6 ค่ามาตรฐาน)
  *                อัปโหลดสลิปแจ้งชำระโดยไม่ติดเงื่อนไขวันครบกำหนด
  *                ยืนยันสถานะการชำระเงิน ("ชำระเงินแล้ว") แยกจากการอนุมัติรายรุ่น
- *                อนุมัติและยกเลิกอนุมัติรายรุ่น ผูก/ระงับสิทธิ์ผู้เรียน และเตรียมเอกสารแนบ
+ *                อนุมัติรุ่นได้ทั้งสถานะ pending_approval และ paid พร้อมเปิดสิทธิ์เรียน
  *                บันทึกประวัติการเปลี่ยนสถานะทุกครั้ง
  *                และตรวจสิทธิ์การเข้าเรียน ทำข้อสอบ และออกใบเซอร์
  * ==============================================================================
@@ -89,17 +89,16 @@ final class PaymentApprovalService
         return self::PAYMENT_STATUS_LABELS[$key] ?? self::statusLabel($key);
     }
 
+    /**
+     * อนุมัติรุ่นได้ทั้งเมื่อคำสั่งซื้ออยู่ในสถานะ 'pending_approval' (รออนุมัติ) และ 'paid' (ชำระเงินแล้ว)
+     */
     public static function canApproveBatchForOrder(string $orderPaymentStatus, float $grandTotal): bool
     {
         $st = trim($orderPaymentStatus);
         if (in_array($st, [self::STATUS_CANCELLED, self::STATUS_REFUNDED], true)) {
             return false;
         }
-        $isPaidAmount = round($grandTotal, 2) > 0.0;
-        if ($isPaidAmount) {
-            return in_array($st, [self::STATUS_PAID, self::STATUS_PENDING_APPROVAL], true);
-        }
-        return $st === self::STATUS_PENDING_APPROVAL;
+        return in_array($st, [self::STATUS_PAID, self::STATUS_PENDING_APPROVAL], true);
     }
 
     private function beginTx(): bool
@@ -350,9 +349,19 @@ final class PaymentApprovalService
 
     public function evaluateAccessPermissions(array $enrollmentData, array $extraOptions = []): array
     {
-        $status     = trim((string)($enrollmentData['payment_status'] ?? $enrollmentData['order_payment_status'] ?? self::STATUS_PENDING));
-        $label      = self::statusLabel($status);
-        $isApproved = $this->isApprovedStatus($status);
+        $status         = trim((string)($enrollmentData['payment_status'] ?? $enrollmentData['order_payment_status'] ?? self::STATUS_PENDING));
+        $enrStatus      = strtolower(trim((string)($enrollmentData['status'] ?? '')));
+        $batchAppStatus = strtolower(trim((string)($enrollmentData['batch_approval_status'] ?? '')));
+        $label          = self::statusLabel($status);
+
+        $isRevoked = in_array($status, [self::STATUS_CANCELLED, self::STATUS_REFUNDED], true)
+            || in_array($enrStatus, [self::STATUS_CANCELLED, self::STATUS_REFUNDED], true);
+
+        // เปิดสิทธิ์เมื่อสถานะชำระเงินเป็น paid หรือรุ่นได้รับอนุมัติแล้ว (รองรับทั้ง pending_approval และ paid)
+        $isApproved = !$isRevoked && (
+            $this->isApprovedStatus($status)
+            || ($batchAppStatus === 'approved' && ($enrStatus === '' || $enrStatus === 'active'))
+        );
 
         if (!$isApproved) {
             $reasonMap = [
@@ -399,11 +408,18 @@ final class PaymentApprovalService
 
         $enrollmentsTable = $this->table('enrollments');
         $ordersTable      = $this->table('orders');
+        $orderItemsTable  = $this->table('order_items');
 
         $stmt = $this->pdo->prepare("
-            SELECT e.*, o.`payment_status` AS `order_payment_status`
+            SELECT e.*,
+                   o.`payment_status` AS `order_payment_status`,
+                   oi.`batch_approval_status`
             FROM `{$enrollmentsTable}` e
             LEFT JOIN `{$ordersTable}` o ON o.`id` = e.`order_id`
+            LEFT JOIN `{$orderItemsTable}` oi
+              ON oi.`order_id`  = e.`order_id`
+             AND oi.`course_id` = e.`course_id`
+             AND oi.`batch_id`  = e.`batch_id`
             WHERE e.`id` = :id
             LIMIT 1
         ");
@@ -425,8 +441,6 @@ final class PaymentApprovalService
 
     /**
      * ผูก/ซิงก์สิทธิ์ผู้เข้าอบรมในรุ่นที่อนุมัติลงตาราง enrollments แบบไม่ซ้ำซ้อน (idempotent)
-     * อ้างอิงคอลัมน์จริง: order_id, course_id, batch_id, participant_id, learner_user_id, payer_user_id,
-     * payment_status, attendance_status, participation_status, created_at, updated_at
      *
      * @param array<int, array<string, mixed>> $attendees
      */
@@ -448,7 +462,7 @@ final class PaymentApprovalService
         $syncedCount = 0;
         $targetEnrPayStatus = $this->isApprovedStatus($orderPaymentStatus)
             ? self::STATUS_PAID
-            : (self::isValidStatus($orderPaymentStatus) ? $orderPaymentStatus : self::STATUS_PENDING);
+            : (self::isValidStatus($orderPaymentStatus) ? $orderPaymentStatus : self::STATUS_PENDING_APPROVAL);
 
         $whereExisting = ["`order_id` = :oid"];
         $paramsExisting = [':oid' => $orderId];
@@ -843,8 +857,9 @@ final class PaymentApprovalService
             throw new InvalidArgumentException('รหัสคำสั่งซื้อไม่ถูกต้อง');
         }
 
-        $ordersTable   = $this->table('orders');
-        $paymentsTable = $this->table('order_payments');
+        $ordersTable      = $this->table('orders');
+        $paymentsTable    = $this->table('order_payments');
+        $enrollmentsTable = $this->table('enrollments');
 
         $ownsTx = $this->beginTx();
         try {
@@ -872,6 +887,32 @@ final class PaymentApprovalService
                 ':new_status' => $newStatus,
                 ':order_id'   => $orderId,
             ]);
+
+            // ซิงก์สถานะของ sot_enrollments ในคำสั่งซื้อนี้ให้สอดคล้องกันทันที
+            $enrCols = $this->getTableColumns($enrollmentsTable);
+            if ($enrCols !== []) {
+                $enrSets = [];
+                $enrParams = [':order_id' => $orderId];
+                if (isset($enrCols['payment_status'])) {
+                    $enrSets[] = "`payment_status` = :new_status";
+                    $enrParams[':new_status'] = $newStatus;
+                }
+                if (isset($enrCols['status'])) {
+                    $targetEnrSt = in_array($newStatus, [self::STATUS_CANCELLED, self::STATUS_REFUNDED], true)
+                        ? $newStatus
+                        : 'active';
+                    $enrSets[] = "`status` = :enr_status";
+                    $enrParams[':enr_status'] = $targetEnrSt;
+                }
+                if (isset($enrCols['updated_at'])) {
+                    $enrSets[] = "`updated_at` = NOW()";
+                }
+                if ($enrSets !== []) {
+                    $this->pdo->prepare(
+                        "UPDATE `{$enrollmentsTable}` SET " . implode(', ', $enrSets) . " WHERE `order_id` = :order_id"
+                    )->execute($enrParams);
+                }
+            }
 
             if ($paymentId !== null && $paymentId > 0) {
                 $reviewStatus = match ($newStatus) {
@@ -924,7 +965,7 @@ final class PaymentApprovalService
     }
 
     /**
-     * อนุมัติทั้งกลุ่มตาม "รุ่น (batch)" ในคำสั่งซื้อนั้นๆ ตามเงื่อนไขสถานะ Order และยอดเงิน
+     * อนุมัติทั้งกลุ่มตาม "รุ่น (batch)" ในคำสั่งซื้อนั้นๆ (รองรับทั้ง pending_approval และ paid)
      *
      * @return array<string, mixed>
      */
@@ -960,10 +1001,7 @@ final class PaymentApprovalService
                 if (in_array($orderPayStatus, [self::STATUS_CANCELLED, self::STATUS_REFUNDED], true)) {
                     throw new RuntimeException('ไม่สามารถอนุมัติรุ่นได้เนื่องจากคำสั่งซื้ออยู่ในสถานะ "' . self::paymentStatusLabel($orderPayStatus) . '"');
                 }
-                if ($grandTotal > 0.0) {
-                    throw new RuntimeException('คำสั่งซื้อที่มียอดเงินจะต้องมีสถานะ "ชำระเงินแล้ว" หรือ "รออนุมัติ" จึงจะอนุมัติรุ่นได้');
-                }
-                throw new RuntimeException('คำสั่งซื้อกรณีฟรีจะต้องมีสถานะ "รออนุมัติ" จึงจะอนุมัติรุ่นได้');
+                throw new RuntimeException('คำสั่งซื้อจะต้องมีสถานะ "รออนุมัติ" หรือ "ชำระเงินแล้ว" จึงจะอนุมัติรุ่นได้');
             }
 
             $stmtItem = $this->pdo->prepare("
@@ -1099,13 +1137,14 @@ final class PaymentApprovalService
             $this->commitTx($ownsTx);
 
             return [
-                'order'              => $order,
-                'item'               => $item,
-                'attendees'          => $attendees,
-                'attachments'        => $attachments,
-                'batch_label'        => $batchLabel,
-                'attachment_count'   => count($attachments),
-                'synced_enrollments' => $syncedEnrollments,
+                'order'                => $order,
+                'item'                 => $item,
+                'attendees'            => $attendees,
+                'attachments'          => $attachments,
+                'batch_label'          => $batchLabel,
+                'attachment_count'     => count($attachments),
+                'synced_enrollments'   => $syncedEnrollments,
+                'was_already_approved' => ($prevBatchStatus === 'approved'),
             ];
         } catch (Throwable $e) {
             $this->rollbackTx($ownsTx);
