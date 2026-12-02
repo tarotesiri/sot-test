@@ -5,6 +5,9 @@
  * File Name    : overview.php
  * Description  : Course batch overview page with syllabus and progress
  * ====================================================================
+ * Author : TaRote SiRi
+ * Version : 1.0.0
+ * ====================================================================
  */
 
 /** @var array $batch, $topics, $counts, $syllabusItems, $gate, $overall, $hasCertificate */

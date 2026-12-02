@@ -28,7 +28,7 @@ final class MyLearningController extends Controller
         // ดึงเฉพาะรายการที่อนุมัติแล้ว พร้อม status ของหลักสูตรและรุ่นตามโครงสร้าง DB จริง
         $rows = $this->db()->fetchAll(
             'SELECT e.id AS enrollment_id, e.batch_id, e.course_id, e.order_id, e.learner_user_id, e.created_at,
-                    b.batch_no, b.date_text, b.topics_json, b.evaluation_id, b.status AS batch_status,
+                    b.batch_no, b.date_text, b.topics_json, b.evaluation_id, b.cert_template, b.status AS batch_status,
                     c.title AS course_title, c.type AS course_type, c.slug, c.status AS course_status,
                     oi.batch_approval_status, oi.batch_approved_at
              FROM {prefix}enrollments e
@@ -146,9 +146,10 @@ final class MyLearningController extends Controller
                 }
             }
 
-            // 6) ลำดับต่อจากทำข้อสอบ: ตรวจสอบแบบประเมินผล
+            // 6) ลำดับต่อจากทำข้อสอบ: ตรวจสอบแบบประเมินผลก่อน แล้วค่อยใบเซอร์
             $hasEvaluation  = false;
             $evaluationDone = true;
+            $activeEvalId   = 0;
             if (!empty($r['evaluation_id'])) {
                 $evalRow = $this->db()->fetch(
                     'SELECT id FROM {prefix}evaluations WHERE id = ? AND is_active = 1 LIMIT 1',
@@ -156,9 +157,14 @@ final class MyLearningController extends Controller
                 );
                 if ($evalRow) {
                     $hasEvaluation  = true;
-                    $evaluationDone = $this->hasSubmittedEvaluation($userId, $batchId, (int) $evalRow['id']);
+                    $activeEvalId   = (int) $evalRow['id'];
+                    $evaluationDone = $this->hasSubmittedEvaluation($userId, $batchId, $activeEvalId);
                 }
             }
+
+            $hasCertTemplate = $this->hasCertificateTemplate($r);
+            $evalUrl         = $activeEvalId > 0 ? (url('learn/evaluation/' . $activeEvalId) . '?batch_id=' . $batchId) : '';
+            $certUrl         = url('certificate/' . $batchId);
 
             // กำหนดสถานะและปุ่มตามลำดับ
             if ($courseClosed || $batchClosed) {
@@ -189,29 +195,38 @@ final class MyLearningController extends Controller
                 $statusKey   = 'waiting_evaluation';
                 $statusLabel = 'รอทำแบบประเมิน';
                 $canEnter    = true;
-                $btnLabel    = 'ทำแบบประเมิน';
-                $btnUrl      = url('my-courses?role=learner');
+                $btnLabel    = $hasCertTemplate ? 'พิมพ์ใบเซอร์' : 'ทำแบบประเมิน';
+                $btnUrl      = $evalUrl !== '' ? $evalUrl : url('my-courses?role=learner');
             } elseif ($allItemsDone && (!$hasEvaluation || $evaluationDone)) {
                 $statusKey   = 'completed';
                 $statusLabel = 'เรียนจบแล้ว';
                 $canEnter    = true;
-                $btnLabel    = 'เข้าเรียน';
-                $btnUrl      = url('my-courses?role=learner');
+                if ($hasCertTemplate) {
+                    $btnLabel = 'พิมพ์ใบเซอร์';
+                    $btnUrl   = $certUrl;
+                } else {
+                    $btnLabel = 'เข้าเรียน';
+                    $btnUrl   = url('learn/' . $batchId) . '?overview=1';
+                }
             } else {
                 $statusKey   = 'ready';
                 $statusLabel = 'พร้อมเข้าเรียน';
                 $canEnter    = true;
                 $btnLabel    = 'เข้าเรียน';
-                $btnUrl      = url('my-courses?role=learner');
+                $btnUrl      = url('learn/' . $batchId);
             }
 
-            $r['overall_percent'] = $overallPercent;
-            $r['lesson_count']    = $totalItems;
-            $r['status_key']      = $statusKey;
-            $r['status_label']    = $statusLabel;
-            $r['can_enter']       = $canEnter;
-            $r['btn_label']       = $btnLabel;
-            $r['btn_url']         = $btnUrl;
+            $r['overall_percent']   = $overallPercent;
+            $r['lesson_count']      = $totalItems;
+            $r['status_key']        = $statusKey;
+            $r['status_label']      = $statusLabel;
+            $r['can_enter']         = $canEnter;
+            $r['btn_label']         = $btnLabel;
+            $r['btn_url']           = $btnUrl;
+            $r['has_cert_template'] = $hasCertTemplate;
+            $r['evaluation_done']   = $evaluationDone;
+            $r['evaluation_url']    = $evalUrl;
+            $r['certificate_url']   = $certUrl;
             $items[] = $r;
         }
 
@@ -219,6 +234,27 @@ final class MyLearningController extends Controller
             'title' => 'การเรียนรู้ของฉัน',
             'items' => $items,
         ]);
+    }
+
+    private function hasCertificateTemplate(array $batch): bool
+    {
+        $raw = trim((string) ($batch['cert_template'] ?? ''));
+        if ($raw === '') {
+            return false;
+        }
+        $rel = ltrim(str_replace(['..', '\\'], ['', '/'], $raw), '/');
+        foreach (['public/uploads/', 'public/', 'storage/uploads/', 'uploads/'] as $pfx) {
+            if (str_starts_with($rel, $pfx)) {
+                $rel = substr($rel, strlen($pfx));
+                break;
+            }
+        }
+        $rel = ltrim($rel, '/');
+        if ($rel === '') {
+            return false;
+        }
+        $baseDir = defined('BASE_PATH') ? BASE_PATH : dirname(__DIR__, 4);
+        return is_file($baseDir . '/public/uploads/' . $rel);
     }
 
     private function hasSubmittedEvaluation(int $userId, int $batchId, int $evaluationId): bool

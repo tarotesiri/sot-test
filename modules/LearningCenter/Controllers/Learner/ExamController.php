@@ -2,10 +2,13 @@
 /**
  * ====================================================================
  * Project Name : SIAM Online Training
- * File Name    : ExamController.php
- * Description  : Manages learner quiz attempts, grading, and results
+ * File Name : ExamController.php
+ * Description : Exam Module (M9) - Handles start, process, and result
  * ====================================================================
- */
+ * Author : TaRote SiRi
+ * Version : 1.5.1
+ * ====================================================================
+**/
 
 declare(strict_types=1);
 
@@ -18,7 +21,7 @@ use Modules\LearningCenter\Services\TopicsParser;
 
 final class ExamController extends Controller
 {
-    // หน้าแนะนำก่อนเริ่มสอบ
+    // หน้าแนะนำก่อนเริ่มสอบ (หากตั้ง auto_start=1 หรือต่อจากการจบบทเรียน ให้เข้าทำข้อสอบทันที)
     public function show(string $batchId, string $uid): string
     {
         $batchId = (int) $batchId;
@@ -46,40 +49,122 @@ final class ExamController extends Controller
 
         $this->guardSequentialLesson($batchId, $userId, $topics, $uid);
 
-        $config = $lesson['_config'];
+        $config      = is_array($lesson['_config'] ?? null) ? $lesson['_config'] : [];
+        $maxAttempts = (int) ($config['attempts'] ?? 0);
 
-        // นับจำนวนครั้งที่สอบไปแล้ว
         $attempts = (int) $this->db()->value(
             'SELECT COUNT(*) FROM {prefix}exam_attempts WHERE user_id = ? AND batch_id = ? AND lesson_uid = ?',
             [$userId, $batchId, $uid]
         );
-        $maxAttempts = (int) ($config['attempts'] ?? 0);
+        $remainingAttempts = max(0, $maxAttempts - $attempts);
 
-        $commonData = $this->sidebarContext($batchId, $userId, $batch, $topics, $uid);
+        $passedAttempt = $this->db()->fetch(
+            'SELECT * FROM {prefix}exam_attempts WHERE user_id = ? AND batch_id = ? AND lesson_uid = ? AND is_passed = 1 ORDER BY score DESC, id DESC LIMIT 1',
+            [$userId, $batchId, $uid]
+        );
+        $hasPassed = !empty($passedAttempt);
 
-        if ($maxAttempts <= 0) {
+        $bestScore = $this->db()->value(
+            'SELECT MAX(score) FROM {prefix}exam_attempts WHERE user_id = ? AND batch_id = ? AND lesson_uid = ?',
+            [$userId, $batchId, $uid]
+        );
+        $bestScore = $bestScore !== null ? (float) $bestScore : null;
+
+        if ($maxAttempts > 0 && $remainingAttempts > 0 && !$hasPassed && $this->shouldAutoStartExam($config)) {
+            return $this->renderExamPlay($batchId, $uid, $batch, $lesson, $config);
+        }
+
+        $commonData      = $this->sidebarContext($batchId, $userId, $batch, $topics, $uid);
+        $hasCertTemplate = $this->hasCertificateTemplate($batch);
+        $nextStep        = $this->resolveNextStep($batchId, $topics, $uid, $commonData, $hasCertTemplate);
+
+        if ($maxAttempts <= 0 && !$hasPassed) {
             return $this->view('LearningCenter::learner/expired', array_merge($commonData, [
-                'title'  => $batch['course_title'],
-                'batch'  => $batch,
-                'reason' => 'waiting_open',
-                'gate'   => $gate,
+                'title'           => $batch['course_title'],
+                'batch'           => $batch,
+                'reason'          => 'waiting_open',
+                'gate'            => $gate,
+                'hasCertTemplate' => $hasCertTemplate,
             ]));
         }
 
-        if ($maxAttempts > 0 && $attempts >= $maxAttempts) {
+        if ($maxAttempts > 0 && $remainingAttempts <= 0 && !$hasPassed) {
             return $this->view('LearningCenter::learner/exam-limit', array_merge($commonData, [
-                'lesson'   => $lesson,
-                'batch'    => $batch,
-                'attempts' => $attempts,
-                'max'      => $maxAttempts,
+                'lesson'            => $lesson,
+                'batch'             => $batch,
+                'attempts'          => $attempts,
+                'max'               => $maxAttempts,
+                'remainingAttempts' => $remainingAttempts,
+                'hasCertTemplate'   => $hasCertTemplate,
             ]));
         }
 
         return $this->view('LearningCenter::learner/exam-start', array_merge($commonData, [
-            'batch'    => $batch,
-            'lesson'   => $lesson,
-            'config'   => $config,
-            'attempts' => $attempts,
+            'batch'             => $batch,
+            'lesson'            => $lesson,
+            'config'            => $config,
+            'attempts'          => $attempts,
+            'maxAttempts'       => $maxAttempts,
+            'remainingAttempts' => $remainingAttempts,
+            'hasPassed'         => $hasPassed,
+            'passedAttempt'     => $passedAttempt ?: null,
+            'bestScore'         => $bestScore,
+            'nextStep'          => $nextStep,
+            'hasCertTemplate'   => $hasCertTemplate,
+        ]));
+    }
+
+    // หน้าดูเฉลยเฉพาะคำตอบที่ถูกต้อง (สำหรับผู้ที่สอบผ่านแล้ว)
+    public function answerKey(string $batchId, string $uid): string
+    {
+        $batchIdInt = (int) $batchId;
+        $userId     = (int) ($_SESSION['user_id'] ?? 0);
+
+        $gate = (new EnrollmentGate($this->db(), $this->app->settings()))->check($userId, $batchIdInt);
+        if (!$gate['can_play']) {
+            return $this->notFound('ไม่มีสิทธิ์เข้าถึงเฉลยแบบทดสอบนี้');
+        }
+
+        $batch = $this->db()->fetch(
+            'SELECT b.*, c.title AS course_title FROM {prefix}course_batches b JOIN {prefix}courses c ON c.id = b.course_id WHERE b.id = ? LIMIT 1',
+            [$batchIdInt]
+        );
+        if (!$batch) {
+            return $this->notFound('ไม่พบข้อมูลรุ่นเรียน');
+        }
+
+        $topics = TopicsParser::parse($batch['topics_json']);
+        $lesson = TopicsParser::findLesson($topics, $uid);
+        if (!$lesson || ($lesson['mapped_type'] ?? '') !== 'quiz') {
+            return $this->notFound('ไม่พบแบบทดสอบ');
+        }
+
+        $passedAttempt = $this->db()->fetch(
+            'SELECT * FROM {prefix}exam_attempts WHERE user_id = ? AND batch_id = ? AND lesson_uid = ? AND is_passed = 1 ORDER BY score DESC, id DESC LIMIT 1',
+            [$userId, $batchIdInt, $uid]
+        );
+        if (!$passedAttempt) {
+            \App\Core\Session::flash('error', '⚠️ เฉลยจะเปิดให้ดูได้เมื่อทำข้อสอบผ่านเกณฑ์แล้วค่ะ');
+            redirect(url('learn/exam/' . $batchIdInt . '/' . $uid));
+            exit;
+        }
+
+        $config          = is_array($lesson['_config'] ?? null) ? $lesson['_config'] : [];
+        $questions       = $config['questions'] ?? [];
+        $commonData      = $this->sidebarContext($batchIdInt, $userId, $batch, $topics, $uid);
+        $hasCertTemplate = $this->hasCertificateTemplate($batch);
+        $nextStep        = $this->resolveNextStep($batchIdInt, $topics, $uid, $commonData, $hasCertTemplate);
+
+        return $this->view('LearningCenter::learner/exam-result', array_merge($commonData, [
+            'batch'           => $batch,
+            'lesson'          => $lesson,
+            'config'          => $config,
+            'attempt'         => $passedAttempt,
+            'questions'       => $questions,
+            'userAnswers'     => [],
+            'answerOnly'      => true,
+            'nextStep'        => $nextStep,
+            'hasCertTemplate' => $hasCertTemplate,
         ]));
     }
 
@@ -110,16 +195,17 @@ final class ExamController extends Controller
 
         $this->guardSequentialLesson($batchId, $userId, $topics, $uid);
 
-        $config      = $lesson['_config'];
+        $config      = is_array($lesson['_config'] ?? null) ? $lesson['_config'] : [];
         $maxAttempts = (int) ($config['attempts'] ?? 0);
         $commonData  = $this->sidebarContext($batchId, $userId, $batch, $topics, $uid);
 
         if ($maxAttempts <= 0) {
             return $this->view('LearningCenter::learner/expired', array_merge($commonData, [
-                'title'  => $batch['course_title'],
-                'batch'  => $batch,
-                'reason' => 'waiting_open',
-                'gate'   => $gate,
+                'title'           => $batch['course_title'],
+                'batch'           => $batch,
+                'reason'          => 'waiting_open',
+                'gate'            => $gate,
+                'hasCertTemplate' => $this->hasCertificateTemplate($batch),
             ]));
         }
 
@@ -130,26 +216,67 @@ final class ExamController extends Controller
 
         if ($attempts >= $maxAttempts) {
             return $this->view('LearningCenter::learner/exam-limit', array_merge($commonData, [
-                'lesson'   => $lesson,
-                'batch'    => $batch,
-                'attempts' => $attempts,
-                'max'      => $maxAttempts,
+                'lesson'            => $lesson,
+                'batch'             => $batch,
+                'attempts'          => $attempts,
+                'max'               => $maxAttempts,
+                'remainingAttempts' => 0,
+                'hasCertTemplate'   => $this->hasCertificateTemplate($batch),
             ]));
         }
 
-        $questions = $config['questions'] ?? [];
+        return $this->renderExamPlay($batchId, $uid, $batch, $lesson, $config);
+    }
 
-        // จัดการการสุ่มข้อสอบ (q_sort)
-        if (($config['q_sort'] ?? '') === 'สุ่ม' || ($config['q_sort'] ?? '') === 'random') {
+    private function shouldAutoStartExam(array $config): bool
+    {
+        $rawAuto = $config['auto_start'] ?? 0;
+        $byConfig = in_array(strtolower(trim((string) $rawAuto)), ['1', 'true', 'yes', 'on'], true)
+            || $rawAuto === true
+            || (int) $rawAuto === 1;
+
+        $reqFlag = strtolower(trim((string) ($_GET['auto_start'] ?? $_GET['from_complete'] ?? $_GET['start_exam'] ?? '')));
+        $byRequest = in_array($reqFlag, ['1', 'true', 'yes', 'on', 'complete', 'completed'], true);
+
+        return $byConfig || $byRequest;
+    }
+
+    private function renderExamPlay(int $batchId, string $uid, array $batch, array $lesson, array $config): string
+    {
+        $userId     = (int) ($_SESSION['user_id'] ?? 0);
+        $topics     = TopicsParser::parse($batch['topics_json']);
+        $commonData = $this->sidebarContext($batchId, $userId, $batch, $topics, $uid);
+
+        $questions = [];
+        foreach (($config['questions'] ?? []) as $idx => $q) {
+            $q['_orig_idx'] = $idx;
+
+            if (in_array($q['type'], ['ตัวเลือกเดี่ยว', 'หลายตัวเลือก']) && !empty($q['answers'])) {
+                foreach ($q['answers'] as $aIdx => &$a) {
+                    $a['_orig_a_idx'] = $aIdx;
+                }
+                unset($a);
+            }
+
+            $questions[] = $q;
+        }
+
+        $qSort = $config['q_sort'] ?? 'ตามที่กำหนด';
+        if ($qSort === 'สุ่ม') {
             shuffle($questions);
+        } elseif ($qSort === 'น้อยไปมาก') {
+            usort($questions, fn($a, $b) => mb_strlen((string) ($a['text'] ?? '')) <=> mb_strlen((string) ($b['text'] ?? '')));
+        } elseif ($qSort === 'มากไปน้อย') {
+            usort($questions, fn($a, $b) => mb_strlen((string) ($b['text'] ?? '')) <=> mb_strlen((string) ($a['text'] ?? '')));
         }
 
         return $this->view('LearningCenter::learner/exam-play', array_merge($commonData, [
-            'batch'     => $batch,
-            'lesson'    => $lesson,
-            'config'    => $config,
-            'questions' => $questions,
-        ]), null);
+            'batch'           => $batch,
+            'lesson'          => $lesson,
+            'config'          => $config,
+            'questions'       => $questions,
+            'hasCertTemplate' => $this->hasCertificateTemplate($batch),
+        ]));
     }
 
     // ประมวลผลข้อสอบ
@@ -187,13 +314,10 @@ final class ExamController extends Controller
             $this->json(['ok' => false, 'error' => 'คุณทำแบบทดสอบครบจำนวนครั้งที่กำหนดแล้ว'], 403);
         }
 
-        // ดึงคำถามชุดเดิม (ไม่สลับ) เพื่อตรวจคำตอบ
         $originalQuestions = $config['questions'] ?? [];
+        $score             = $this->calculateScore($originalQuestions, $userAnswers);
+        $isPassed          = ($score >= (float) ($config['pass_grade'] ?? 70)) ? 1 : 0;
 
-        $score    = $this->calculateScore($originalQuestions, $userAnswers);
-        $isPassed = ($score >= (float) ($config['pass_grade'] ?? 70)) ? 1 : 0;
-
-        // บันทึกประวัติ
         $this->db()->insert('exam_attempts', [
             'user_id'      => $userId,
             'batch_id'     => $batchId,
@@ -206,7 +330,6 @@ final class ExamController extends Controller
         ]);
         $attemptId = $this->db()->lastInsertId();
 
-        // อัปเดต Progress (ถ้าสอบผ่าน ให้ติ๊กถูกใน M8)
         if ($isPassed) {
             $this->db()->query(
                 'INSERT INTO {prefix}lms_progress (user_id, batch_id, lesson_uid, lesson_type, status, progress_percent, completed_at)
@@ -216,7 +339,7 @@ final class ExamController extends Controller
             );
         }
 
-        $this->json(['ok' => true, 'redirect' => url('my-courses?role=learner')]);
+        $this->json(['ok' => true, 'redirect' => url('learn/exam/' . $batchId . '/' . $uid . '/result/' . $attemptId)]);
     }
 
     // หน้าผลสอบ
@@ -241,20 +364,105 @@ final class ExamController extends Controller
             return $this->notFound('ไม่พบแบบทดสอบ');
         }
 
-        $config      = $lesson['_config'];
+        $config      = is_array($lesson['_config'] ?? null) ? $lesson['_config'] : [];
         $questions   = $config['questions'] ?? [];
         $userAnswers = json_decode($attempt['answers_json'], true) ?: [];
 
-        $commonData = $this->sidebarContext($batchIdInt, $userId, $batch, $topics, $uid);
+        $attempts = (int) $this->db()->value(
+            'SELECT COUNT(*) FROM {prefix}exam_attempts WHERE user_id = ? AND batch_id = ? AND lesson_uid = ?',
+            [$userId, $batchIdInt, $uid]
+        );
+        $maxAttempts       = (int) ($config['attempts'] ?? 0);
+        $remainingAttempts = max(0, $maxAttempts - $attempts);
+
+        $passedAttempt = $this->db()->fetch(
+            'SELECT * FROM {prefix}exam_attempts WHERE user_id = ? AND batch_id = ? AND lesson_uid = ? AND is_passed = 1 ORDER BY score DESC, id DESC LIMIT 1',
+            [$userId, $batchIdInt, $uid]
+        );
+        $previouslyPassed = !empty($passedAttempt);
+
+        $bestScore = $this->db()->value(
+            'SELECT MAX(score) FROM {prefix}exam_attempts WHERE user_id = ? AND batch_id = ? AND lesson_uid = ?',
+            [$userId, $batchIdInt, $uid]
+        );
+        $bestScore = $bestScore !== null ? (float) $bestScore : (float) ($attempt['score'] ?? 0);
+
+        $commonData      = $this->sidebarContext($batchIdInt, $userId, $batch, $topics, $uid);
+        $hasCertTemplate = $this->hasCertificateTemplate($batch);
+        $nextStep        = $this->resolveNextStep($batchIdInt, $topics, $uid, $commonData, $hasCertTemplate);
 
         return $this->view('LearningCenter::learner/exam-result', array_merge($commonData, [
-            'batch'       => $batch,
-            'lesson'      => $lesson,
-            'config'      => $config,
-            'attempt'     => $attempt,
-            'questions'   => $questions,
-            'userAnswers' => $userAnswers,
+            'batch'             => $batch,
+            'lesson'            => $lesson,
+            'config'            => $config,
+            'attempt'           => $attempt,
+            'questions'         => $questions,
+            'userAnswers'       => $userAnswers,
+            'attempts'          => $attempts,
+            'maxAttempts'       => $maxAttempts,
+            'remainingAttempts' => $remainingAttempts,
+            'previouslyPassed'  => $previouslyPassed,
+            'passedAttempt'     => $passedAttempt ?: null,
+            'bestScore'         => $bestScore,
+            'answerOnly'        => false,
+            'nextStep'          => $nextStep,
+            'hasCertTemplate'   => $hasCertTemplate,
         ]));
+    }
+
+    private function hasCertificateTemplate(array $batch): bool
+    {
+        $raw = trim((string) ($batch['cert_template'] ?? ''));
+        if ($raw === '') {
+            return false;
+        }
+        $rel = ltrim(str_replace(['..', '\\'], ['', '/'], $raw), '/');
+        if ($rel === '') {
+            return false;
+        }
+        $certPath = BASE_PATH . '/public/uploads/' . $rel;
+        return is_file($certPath);
+    }
+
+    private function resolveNextStep(int $batchId, array $topics, string $currentUid, array $sidebarData, bool $hasCertTemplate = false): ?array
+    {
+        $foundCurrent = false;
+        foreach ($topics as $topic) {
+            foreach ($topic['lessons'] ?? [] as $item) {
+                $itemUid = (string) ($item['uid'] ?? '');
+                if ($foundCurrent && $itemUid !== '') {
+                    $mappedType = (string) ($item['mapped_type'] ?? '');
+                    $targetUrl  = ($mappedType === 'quiz')
+                        ? url('learn/exam/' . $batchId . '/' . $itemUid)
+                        : url('learn/' . $batchId) . '?lesson=' . urlencode($itemUid);
+
+                    return [
+                        'title' => (string) ($item['title'] ?? 'รายการถัดไป'),
+                        'url'   => $targetUrl,
+                    ];
+                }
+                if ($itemUid === $currentUid) {
+                    $foundCurrent = true;
+                }
+            }
+        }
+
+        if (!empty($sidebarData['evaluationStep']) && empty($sidebarData['evaluationStep']['is_locked'])) {
+            $evalTitle = (string) ($sidebarData['evaluationStep']['title'] ?? 'แบบประเมินผล');
+            return [
+                'title' => $hasCertTemplate ? 'พิมพ์ใบเซอร์' : $evalTitle,
+                'url'   => (string) ($sidebarData['evaluationStep']['url'] ?? url('my-courses?role=learner')),
+            ];
+        }
+
+        if (!empty($sidebarData['certificateStep']) && empty($sidebarData['certificateStep']['is_locked'])) {
+            return [
+                'title' => (string) ($sidebarData['certificateStep']['title'] ?? 'พิมพ์ใบเซอร์'),
+                'url'   => (string) ($sidebarData['certificateStep']['url'] ?? url('my-courses?role=learner')),
+            ];
+        }
+
+        return null;
     }
 
     private function guardSequentialLesson(int $batchId, int $userId, array $topics, string $targetUid): void
@@ -304,7 +512,6 @@ final class ExamController extends Controller
         $progressCalc = new ProgressCalculator($this->db());
         $progressMap  = $progressCalc->forBatch($userId, $batchId);
 
-        // คำนวณความคืบหน้ารวมทุกรายการ (รวม quiz / แบบสอบถาม)
         $totalLessons     = 0;
         $completedLessons = 0;
         foreach ($topics as $topic) {
@@ -335,16 +542,13 @@ final class ExamController extends Controller
         }
 
         $certificateStep = null;
-        if (!empty($batch['cert_template'])) {
-            $certPath = BASE_PATH . '/public/uploads/' . str_replace('\\', '/', $batch['cert_template']);
-            if (is_file($certPath)) {
-                $certificateStep = [
-                    'uid'       => 'certificate_' . $batch['id'],
-                    'title'     => 'พิมพ์ใบเซอร์',
-                    'url'       => url('certificate/' . $batch['id']),
-                    'is_locked' => !$allLessonsDone,
-                ];
-            }
+        if ($this->hasCertificateTemplate($batch)) {
+            $certificateStep = [
+                'uid'       => 'certificate_' . $batch['id'],
+                'title'     => 'พิมพ์ใบเซอร์',
+                'url'       => url('certificate/' . $batch['id']),
+                'is_locked' => !$allLessonsDone,
+            ];
         }
 
         return [
@@ -360,7 +564,6 @@ final class ExamController extends Controller
         ];
     }
 
-    // ฟังก์ชันตรวจคะแนน (รองรับ 7 ประเภท)
     private function calculateScore(array $questions, array $userAnswers): float
     {
         $totalQ = count($questions);
@@ -369,24 +572,32 @@ final class ExamController extends Controller
         $correctCount = 0;
         $scorePerQ    = 100 / $totalQ;
 
-        foreach ($questions as $index => $q) {
-            $ans       = $userAnswers[$index] ?? null;
+        foreach ($questions as $origIdx => $q) {
+            $ans       = $userAnswers[$origIdx] ?? null;
             $type      = $q['type'];
             $isCorrect = false;
 
             if ($type === 'ถูก/ผิด') {
-                if ($ans === $q['answers'][0]) $isCorrect = true;
+                if (($ans ?? '') === (string) ($q['answers'][0] ?? '')) $isCorrect = true;
             } elseif ($type === 'ตัวเลือกเดี่ยว') {
-                if ($ans !== null && isset($q['answers'][$ans]) && $q['answers'][$ans]['correct'] === true) $isCorrect = true;
+                if ($ans !== null && isset($q['answers'][$ans]) && !empty($q['answers'][$ans]['correct'])) $isCorrect = true;
             } elseif ($type === 'หลายตัวเลือก') {
                 if (is_array($ans)) {
                     $correctIndices = [];
-                    foreach ($q['answers'] as $i => $a) { if ($a['correct']) $correctIndices[] = $i; }
-                    sort($ans); sort($correctIndices);
-                    if ($ans === $correctIndices) $isCorrect = true;
+                    foreach ($q['answers'] as $i => $a) {
+                        if (!empty($a['correct'])) {
+                            $correctIndices[] = (int) $i;
+                        }
+                    }
+                    $selectedIndices = array_values(array_unique(array_map('intval', $ans)));
+                    sort($selectedIndices);
+                    sort($correctIndices);
+                    if ($selectedIndices === $correctIndices) {
+                        $isCorrect = true;
+                    }
                 }
             } elseif ($type === 'เติมคำในช่องว่าง') {
-                if ($ans !== null && trim(mb_strtolower($ans)) === trim(mb_strtolower($q['answers'][0]))) $isCorrect = true;
+                if ($ans !== null && trim(mb_strtolower((string) $ans)) === trim(mb_strtolower((string) ($q['answers'][0] ?? '')))) $isCorrect = true;
             } elseif ($type === 'การจับคู่') {
                 if (is_array($ans)) {
                     $allCorrect = true;
@@ -410,7 +621,6 @@ final class ExamController extends Controller
         return round($correctCount * $scorePerQ, 2);
     }
 
-    // สำหรับคอร์ส Live (ไม่มี Player)
     public function startLive(string $batchId): string
     {
         $batchId = (int) $batchId;
@@ -421,7 +631,6 @@ final class ExamController extends Controller
 
         $topics = TopicsParser::parse($batch['topics_json']);
 
-        // หา Quiz ตัวแรกในคอร์ส
         foreach ($topics as $topic) {
             foreach ($topic['lessons'] as $l) {
                 if (($l['mapped_type'] ?? '') === 'quiz') {
@@ -434,7 +643,6 @@ final class ExamController extends Controller
         return $this->notFound('ไม่พบแบบทดสอบในหลักสูตรนี้');
     }
 
-    // ส่งสถานะ 404 และเรนเดอร์เข้ากับหน้า 404 ของธีมหลัก
     private function notFound(string $message = 'ไม่พบหน้าที่คุณต้องการ'): string
     {
         http_response_code(404);

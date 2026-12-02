@@ -5,6 +5,9 @@
  * File Name    : evaluation-success.php
  * Description  : Confirmation page displayed after evaluation submission
  * ====================================================================
+ * Author : TaRote SiRi
+ * Version : 1.0.0
+ * ====================================================================
  */
 ?>
 <style>

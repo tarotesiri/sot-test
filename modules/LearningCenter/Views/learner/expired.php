@@ -5,6 +5,9 @@
  * File Name    : expired.php
  * Description  : Displays course/batch/enrollment/content status page
  * ====================================================================
+ * Author : TaRote SiRi
+ * Version : 1.0.0
+ * ====================================================================
  */
 
 /** @var array $batch */

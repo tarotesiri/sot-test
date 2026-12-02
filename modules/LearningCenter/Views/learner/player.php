@@ -5,6 +5,9 @@
  * File Name    : player.php
  * Description  : Course lesson player view with left navigation sidebar
  * ====================================================================
+ * Author : TaRote SiRi
+ * Version : 1.0.0
+ * ====================================================================
  */
 
 /** @var array $batch, $topics, $current, $prevStep, $nextStep, $evaluationStep, $certificateStep, $allLessonsDone, $progressMap, $gate, $overall, $token, $currentUid, $minWatchPct */

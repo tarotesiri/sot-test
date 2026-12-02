@@ -5,13 +5,33 @@
  * File Name    : evaluation.php
  * Description  : Learner course and instructor evaluation form view
  * ====================================================================
+ * Author : TaRote SiRi
+ * Version : 1.1.0
+ * ====================================================================
  */
+
+$batchNo   = trim((string)($batch['batch_no'] ?? $batch['batch_code'] ?? ''));
+$dateText  = trim((string)($batch['date_text'] ?? ''));
+$timeText  = trim((string)($batch['time_text'] ?? ''));
+if ($timeText === '') {
+    $stTime = trim((string)($batch['start_time'] ?? ''));
+    $enTime = trim((string)($batch['end_time'] ?? ''));
+    if ($stTime !== '' && $enTime !== '') {
+        $timeText = 'เวลา ' . substr($stTime, 0, 5) . ' - ' . substr($enTime, 0, 5) . ' น.';
+    } elseif ($stTime !== '') {
+        $timeText = 'เวลา ' . substr($stTime, 0, 5) . ' น.';
+    }
+}
 ?>
 <style>
     .eval-container { max-width: 900px; margin: 30px auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
-    .eval-title { text-align: center; color: #0a7f3f; margin-bottom: 10px; }
-    .eval-course-info { text-align: center; margin-bottom: 30px; font-size: 14px; color: #555; }
-    .eval-course-info strong { color: #111; }
+    .eval-title { text-align: center; color: #0a7f3f; margin-bottom: 12px; }
+    .eval-course-info { text-align: center; margin-bottom: 30px; color: #374151; }
+    .eval-course-name { font-size: 18px; font-weight: 700; color: #111827; margin-bottom: 6px; line-height: 1.45; }
+    .eval-batch-meta { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; font-size: 14px; font-weight: 600; }
+    .eval-meta-batch { color: #374151; }
+    .eval-meta-date { color: #2563eb; }
+    .eval-meta-time { color: #059669; }
     
     .eval-section-title { background: #e0f2fe; padding: 10px 15px; font-weight: bold; border-radius: 4px; margin-top: 20px; margin-bottom: 10px; font-size: 15px; }
     .eval-section-title.instructor { background: #dcfce7; color: #166534; }
@@ -23,7 +43,7 @@
     .eval-table th:first-child, .eval-table td:first-child { text-align: left; }
     
     .eval-textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 4px; font-family: inherit; resize: vertical; box-sizing: border-box; }
-    .eval-btn-submit { display: block; width: 100%; max-width: 300px; margin: 30px auto 0; padding: 12px; background: #0a7f3f; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; text-align: center; }
+    .eval-btn-submit { display: block; width: 100%; max-width: 340px; margin: 30px auto 0; padding: 12px 18px; background: #0a7f3f; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; text-align: center; }
     .eval-btn-submit:hover { background: #086530; }
     
     .eval-identity-box { background: #fffbeb; border: 1px solid #fde68a; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
@@ -34,8 +54,20 @@
 <div class="eval-container">
     <h2 class="eval-title"><?= e($evaluation['title']) ?></h2>
     <div class="eval-course-info">
-        ชื่อหลักสูตร: <strong><?= e($batch['course_title'] ?? '-') ?></strong><br>
-        รุ่นที่อบรม: <?= e($batch['batch_no'] ?? '-') ?>
+        <div class="eval-course-name"><?= e($batch['course_title'] ?? '-') ?></div>
+        <?php if ($batchNo !== '' || $dateText !== '' || $timeText !== ''): ?>
+            <div class="eval-batch-meta">
+                <?php if ($batchNo !== ''): ?>
+                    <span class="eval-meta-batch"><?= e($batchNo) ?></span>
+                <?php endif; ?>
+                <?php if ($dateText !== ''): ?>
+                    <span class="eval-meta-date"><?= e($dateText) ?></span>
+                <?php endif; ?>
+                <?php if ($timeText !== ''): ?>
+                    <span class="eval-meta-time"><?= e($timeText) ?></span>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
     </div>
 
     <?php if ($userId <= 0): ?>
@@ -99,15 +131,17 @@
             </table>
         <?php $sectionNum++; endforeach; ?>
 
-        <button type="submit" class="eval-btn-submit" id="btn-submit">ส่งแบบประเมิน</button>
+        <button type="submit" class="eval-btn-submit" id="btn-submit">ส่งแบบประเมิน / Print ใบเซอร์</button>
     </form>
 </div>
 
 <script>
+    const EVAL_SUBMIT_LABEL = 'ส่งแบบประเมิน / Print ใบเซอร์';
+
     document.getElementById('eval-form').addEventListener('submit', function(e) {
         e.preventDefault();
         const btn = document.getElementById('btn-submit');
-        btn.innerText = 'กำลังบันทึก...';
+        btn.innerText = 'กำลังบันทึกและสร้างใบเซอร์...';
         btn.disabled = true;
 
         const formData = new FormData(this);
@@ -143,16 +177,16 @@
         .then(res => res.json())
         .then(data => {
             if (data.ok) {
-                window.location.href = data.redirect;
+                window.location.href = data.certificate_url || data.redirect;
             } else {
                 alert(data.error || 'เกิดข้อผิดพลาด');
-                btn.innerText = 'ส่งแบบประเมิน';
+                btn.innerText = EVAL_SUBMIT_LABEL;
                 btn.disabled = false;
             }
         })
         .catch(err => {
             alert('ไม่สามารถเชื่อมต่อได้');
-            btn.innerText = 'ส่งแบบประเมิน';
+            btn.innerText = EVAL_SUBMIT_LABEL;
             btn.disabled = false;
         });
     });

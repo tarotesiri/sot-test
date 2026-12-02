@@ -54,6 +54,7 @@ return function (Router $r): void {
         $r->get('/exam/{batchId:\d+}/{uid}/result/{attemptId:\d+}', [\Modules\LearningCenter\Controllers\Learner\ExamController::class, 'result'], 'exam.result')->middleware($authCheck);
         // สำหรับคอร์ส Live (เข้าสอบตรงๆ ไม่ผ่าน Player)
         $r->get('/exam-live/{batchId:\d+}', [\Modules\LearningCenter\Controllers\Learner\ExamController::class, 'startLive'], 'exam.start_live')->middleware($authCheck);
+        $r->get('/exam/{batchId:\d+}/{uid}/answer-key', [\Modules\LearningCenter\Controllers\Learner\ExamController::class, 'answerKey'], 'exam.answer_key')->middleware($authCheck);
         
         // ---------------------------------------------------------
         // Module 10: Evaluation & Survey Routes

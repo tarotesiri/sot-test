@@ -5,6 +5,9 @@
  * File Name    : exam-limit.php
  * Description  : Displays message when learner reaches max exam attempts
  * ====================================================================
+ * Author : TaRote SiRi
+ * Version : 1.0.0
+ * ====================================================================
  */
 
 /** @var array $batch, $lesson, $attempts, $max */

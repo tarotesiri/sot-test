@@ -5,6 +5,9 @@
  * File Name    : my-learning.php
  * Description  : Learner enrolled courses list showing approved items only
  * ====================================================================
+ * Author : TaRote SiRi
+ * Version : 1.0.0
+ * ====================================================================
  */
 
 /** @var array $items */

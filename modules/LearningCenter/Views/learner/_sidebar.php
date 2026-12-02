@@ -5,6 +5,9 @@
  * File Name    : _sidebar.php
  * Description  : Shared learner left sidebar with progress, overview & steps
  * ====================================================================
+ * Author : TaRote SiRi
+ * Version : 1.0.1
+ * ====================================================================
  */
 
 /** @var array $batch, $topics, $progressMap, $gate, $overall */
@@ -32,6 +35,21 @@ foreach (($topics ?? []) as $t) {
 }
 $isQuizOnlyCourse = ($quizItems > 0 && $nonQuizItems === 0);
 $hasSingleTopic   = (is_array($topics ?? null) && count($topics) === 1);
+
+// ตรวจสอบว่ามีแบบประเมินผลที่ต้องทำให้เสร็จก่อนปลดล็อกใบเซอร์หรือไม่
+$evaluationDone = true;
+if (!empty($evaluationStep)) {
+    $evalUid    = (string)($evaluationStep['uid'] ?? '');
+    $evalStatus = (string)($progressMap[$evalUid]['status'] ?? '');
+    if ($evalStatus !== 'completed') {
+        $evaluationDone = false;
+    }
+    if (isset($evaluationStep['is_completed'])) {
+        $evaluationDone = !empty($evaluationStep['is_completed']);
+    } elseif (isset($evaluationStep['completed'])) {
+        $evaluationDone = !empty($evaluationStep['completed']);
+    }
+}
 ?>
 <style>
 .lms-shell{display:grid;grid-template-columns:320px 1fr;gap:0;min-height:calc(100vh - 80px);background:#f8fafb}
@@ -50,7 +68,7 @@ $hasSingleTopic   = (is_array($topics ?? null) && count($topics) === 1);
 .lms-topic li a:hover{background:#f3f4f6}
 .lms-topic .check{color:#16a34a;font-weight:bold;margin-left:auto}
 .lms-topic .lock{color:#9ca3af;margin-left:auto;font-size:14px}
-.lms-topic li.locked a{color:#9ca3af;cursor:not-allowed;background:#f9fafb}
+.lms-topic li.locked a{color:#9ca3af;cursor:not-allowed;background:#f9fafb;pointer-events:auto;user-select:none}
 .lms-bar{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden}
 .lms-bar>span{display:block;height:100%;background:#0a7f3f;transition:width .3s}
 .lms-content-col{padding:24px;overflow-y:auto;min-width:0}
@@ -118,7 +136,7 @@ $hasSingleTopic   = (is_array($topics ?? null) && count($topics) === 1);
         <?php if (!empty($evaluationStep)): ?>
           <li class="<?= (($currentUid ?? '') === ($evaluationStep['uid'] ?? '')) ? 'active' : '' ?> <?= !empty($evaluationStep['is_locked']) ? 'locked' : '' ?>">
             <?php if (!empty($evaluationStep['is_locked'])): ?>
-              <a href="javascript:void(0);" onclick="alert('⚠️ กรุณาเรียนให้จบทุกบทเรียนก่อนทำแบบประเมินนะคะ');">
+              <a href="javascript:void(0);" aria-disabled="true" onclick="alert('⚠️ กรุณาเรียนให้จบทุกบทเรียนก่อนทำแบบประเมินนะคะ'); return false;">
                 <span>📋</span>
                 <span><?= e($evaluationStep['title']) ?></span>
                 <span class="lock">🔒</span>
@@ -133,9 +151,15 @@ $hasSingleTopic   = (is_array($topics ?? null) && count($topics) === 1);
         <?php endif; ?>
 
         <?php if (!empty($certificateStep)): ?>
-          <li class="<?= (($currentUid ?? '') === ($certificateStep['uid'] ?? '')) ? 'active' : '' ?> <?= !empty($certificateStep['is_locked']) ? 'locked' : '' ?>">
-            <?php if (!empty($certificateStep['is_locked'])): ?>
-              <a href="javascript:void(0);" onclick="alert('⚠️ กรุณาเรียนจบและทำแบบประเมินให้เสร็จก่อนพิมพ์ใบเซอร์นะคะ');">
+          <?php
+          $certLocked = !empty($certificateStep['is_locked']) || (!empty($evaluationStep) && !$evaluationDone);
+          $certAlertMsg = (!empty($evaluationStep) && !$evaluationDone)
+              ? '⚠️ กรุณาทำแบบประเมินผลให้เสร็จก่อนพิมพ์ใบเซอร์นะคะ'
+              : '⚠️ กรุณาเรียนจบและทำแบบประเมินให้เสร็จก่อนพิมพ์ใบเซอร์นะคะ';
+          ?>
+          <li class="<?= (!$certLocked && ($currentUid ?? '') === ($certificateStep['uid'] ?? '')) ? 'active' : '' ?> <?= $certLocked ? 'locked' : '' ?>">
+            <?php if ($certLocked): ?>
+              <a href="javascript:void(0);" aria-disabled="true" data-locked="1" onclick="alert('<?= e($certAlertMsg) ?>'); return false;">
                 <span>🏆</span>
                 <span><?= e($certificateStep['title']) ?></span>
                 <span class="lock">🔒</span>
