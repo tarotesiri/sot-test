@@ -751,7 +751,7 @@ final class OrderController extends AdminBaseController
             $note        = H::in('note', 500);
             $adminUserId = $this->resolveAdminUserId();
 
-            $res        = $this->paymentService()->approveBatchInOrder($oid, $oiid, max(1, $adminUserId), $note, false);
+            $res        = $this->paymentService()->approveBatchInOrder($oid, $oiid, max(1, $adminUserId), $note);
             $mailStatus = $this->sendBatchApprovalEmail($res);
 
             $attCount = (int)($res['attachment_count'] ?? 0);

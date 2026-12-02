@@ -82,17 +82,45 @@ final class BatchAdminModel
         $oCols   = $getCols($o);
         $oaiCols = $getCols($oai);
 
-        // กลุ่ม "จำนวนผู้เข้าอบรม": อนุมัติ / ผ่าน / ปริ้น
-        $notCancelledCond = isset($enrCols['status'])
-            ? "COALESCE(sub_e.status, '') NOT IN ('cancelled', 'refunded')"
-            : "1=1";
-
-        $approvedExpr = "0";
-        if (isset($enrCols['payment_status'])) {
-            $approvedExpr = "SUM(CASE WHEN sub_e.payment_status = 'paid' AND ({$notCancelledCond}) THEN 1 ELSE 0 END)";
-        } elseif (isset($enrCols['status'])) {
-            $approvedExpr = "SUM(CASE WHEN sub_e.status IN ('approved', 'active', 'paid') THEN 1 ELSE 0 END)";
+        // กลุ่ม "จำนวนผู้เข้าอบรม": อนุมัติ (รองรับทั้งรุ่นที่อนุมัติแล้วในสถานะ pending_approval และ paid) / ผ่าน / ปริ้น
+        $notCancelledCond = "1=1";
+        $notCancelledList = [];
+        if (isset($enrCols['status'])) {
+            $notCancelledList[] = "COALESCE(sub_e.status, '') NOT IN ('cancelled', 'refunded')";
         }
+        if (isset($enrCols['payment_status'])) {
+            $notCancelledList[] = "COALESCE(sub_e.payment_status, '') NOT IN ('cancelled', 'refunded')";
+        }
+        if ($notCancelledList !== []) {
+            $notCancelledCond = '(' . implode(' AND ', $notCancelledList) . ')';
+        }
+
+        $joinOiForStats = '';
+        if (!empty($oiCols) && isset($oiCols['batch_approval_status']) && isset($enrCols['order_id'])) {
+            $oiBatchJoin = (isset($enrCols['batch_id']) && isset($oiCols['batch_id']))
+                ? " AND sub_oi_e.batch_id = sub_e.batch_id"
+                : "";
+            $joinOiForStats = "
+                LEFT JOIN {$oi} sub_oi_e
+                    ON sub_oi_e.order_id = sub_e.order_id
+                   AND sub_oi_e.course_id = sub_e.course_id
+                   {$oiBatchJoin}
+            ";
+        }
+
+        $approvedConds = [];
+        if ($joinOiForStats !== '') {
+            $approvedConds[] = "sub_oi_e.batch_approval_status = 'approved'";
+        }
+        if (isset($enrCols['payment_status'])) {
+            $approvedConds[] = "sub_e.payment_status = 'paid'";
+        } elseif (isset($enrCols['status'])) {
+            $approvedConds[] = "sub_e.status IN ('approved', 'active', 'paid')";
+        }
+
+        $approvedExpr = $approvedConds !== []
+            ? "SUM(CASE WHEN ({$notCancelledCond}) AND (" . implode(' OR ', $approvedConds) . ") THEN 1 ELSE 0 END)"
+            : "0";
 
         $passedExpr = "0";
         $passConds  = [];
@@ -146,6 +174,7 @@ final class BatchAdminModel
                         {$passedExpr} AS passed_count,
                         {$printedExpr} AS printed_count
                     FROM {$e} sub_e
+                    {$joinOiForStats}
                     GROUP BY sub_e.course_id{$batchGroupBy}
                 ) es ON es.course_id = c.id{$batchJoinCond}
             ";
@@ -156,7 +185,7 @@ final class BatchAdminModel
             ";
         }
 
-        // คอลัมน์ "Oreder รออนุมัติ": นับจำนวน Order และจำนวนผู้เข้าอบรมใน Order ที่รุ่นยังไม่อนุมัติและคำสั่งซื้อไม่ถูกยกเลิก/คืนเงิน
+        // คอลัมน์ "Order รออนุมัติ": นับจำนวน Order และจำนวนผู้เข้าอบรมใน Order ที่รุ่นยังไม่อนุมัติและคำสั่งซื้อไม่ถูกยกเลิก/คืนเงิน
         $pendingJoin   = '';
         $pendingSelect = "0 AS pending_approval_count, 0 AS order_pending_orders_count, 0 AS order_pending_attendees_count";
         if (!empty($oiCols) && isset($oiCols['course_id'])) {
